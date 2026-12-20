@@ -1,0 +1,11 @@
+/code/sweep
+/code/row*.txt
+/lean/.lake/
+*.olean
+*.ilean
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+__pycache__/

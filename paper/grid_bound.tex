@@ -1,0 +1,838 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=30mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\paperauthor}{P. Levchenko}
+\newcommand{\papertitle}{A rotating-cut method and a new lower bound\texorpdfstring{\\}{ }for the length of Collatz cycles}
+\hypersetup{pdftitle={\papertitle},pdfauthor={\paperauthor},pdfcreator={LaTeX}}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\ifdefined\pdfcompresslevel\pdfcompresslevel=1\fi
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\eps}{\varepsilon}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\resultbox}[1]{%
+  \par\medskip\begingroup\setlength{\fboxsep}{8pt}%
+  \noindent\fbox{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+  #1\end{minipage}}\par\endgroup\medskip}
+\title{\papertitle}
+\author{\paperauthor}
+\date{20 December 2026}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Every nontrivial positive Collatz cycle has at least
+\(1\,643\,749\,725\,074\) odd terms and \(2\,605\,281\,674\,813\)
+shortcut steps, improving Hercher's 2023 bound of \(1.375\cdot10^{11}\)
+odd terms by a factor of \(11.95\).
+Our new method bounds the ratio of steps to odd terms at any
+verified floor using two finite tests on rotating cuts for \(4x+1\)
+and the integers that cross them.
+With verification to \(2^{71}\), this first improvement for all cycles
+since 2023 attains a length bound that the classical argument reaches
+only at about \(3.81\cdot10^{23}\), or \(161\) times that floor.
+We provide open code and a Lean proof of the deduction from the tests,
+with independent agreement on every record and hash for the first two
+grids and exact checks on twelve sampled chunks of the third.
+\end{abstract}
+
+\section{A bound for all cycles}\label{sec:statement}
+
+On the positive integers let \(T(x)=x/2\) for even \(x\) and
+\(T(x)=(3x+1)/2\) for odd \(x\). Write \(x_i=T^i(x)\),
+\(e_i=x_i\bmod 2\) and \(c_n=\sum_{i=0}^{n-1}e_i\). A cycle of
+least period \(t\) has \(k=c_t\) odd terms. The cycle through \(1,2\)
+is trivial.
+
+At a floor \(D\) choose a row \((q,h,K)\). Each level has
+\(q\) upper cuts for \(4x+1\), rotated back by \(h\) positions
+per step, with \(0<h<q\). Test 1 handles all levels
+\(\ell\ge K\) at once. Test 2 checks crossings at the lower levels
+by following integer orbits for at most \(L\) steps.
+
+\resultbox{\begin{theorem}[Rotating cuts]\label{thm:main}
+For any positive integer \(D\) and any choice of row, scale,
+horizon and cuts satisfying the band condition and Tests 1 and 2
+of Section~\ref{sec:law}, every cycle of minimum at least \(D\)
+satisfies \(t/k\le q/h\). More precisely, there is a nondecreasing
+integer index \(s\) such that
+\begin{equation}\label{eq:law}
+ s(Tx)+h\le s(x)+q e_0
+ \quad\text{if } x_i\ge D \text{ for } 0\le i\le L.
+\end{equation}
+Hence \(nh\le q c_n\) whenever \(x_n\ge x\) and the orbit stays
+at or above \(D\) through step \(n+L\).
+\end{theorem}}
+
+\resultbox{\begin{corollary}\label{cor:length}
+Assume the convergence verification below \(2^{71}\) reported
+by Barina~\cite[Section 6]{Barina}. Every nontrivial positive
+Collatz cycle satisfies
+\[
+ \log_2 3 < \frac{t}{k}\le\frac{2605281674813}{1643749725074},
+ \qquad k\ge 1\,643\,749\,725\,074.
+\]
+It has at least \(2\,605\,281\,674\,813\) shortcut steps and at least
+\(4\,249\,031\,399\,887\) steps counting \(3x+1\) and its following
+halving separately.
+\end{corollary}}
+
+At the same verified floor the new record raises the shortcut
+bound from \(217\,976\,794\,617\) to \(2\,605\,281\,674\,813\).
+This is the first improvement for unrestricted cycles since
+Hercher~\cite{Hercher} in 2023 (Section~\ref{sec:comparison}).
+
+\section{A finite criterion for the step inequality}\label{sec:law}
+
+The method compares a state with a succession of upper bounds, called
+\emph{cuts}. The coordinate \(X(x)=4x+1\) places the same correction
+inside both branches of the map, giving
+\begin{equation}\label{eq:identity}
+ X(Tx)=3^{x\bmod 2}(2x+1)=3^{x\bmod 2}\frac{X(x)+1}{2}.
+\end{equation}
+Thus a step changes \(\log_3 X\) modulo one by
+\(-\log_3 2\) plus the positive error \(\log_3(1+1/X)\). We replace
+this rotation by \(q\) positions and a shift of \(-h\). The task is
+to make the resulting inequality hold at \emph{every} step of a cycle.
+The key is that a step can cross its proposed upper cut harmlessly
+if its input is known to fall below the floor soon afterwards.
+Such an input cannot lie on the cycle.
+
+Take positive integers \(D,W,q,h\) with \(h<q\), an integer \(K\ge0\)
+and a horizon \(L\ge1\). Choose \(q\) integers satisfying
+\[
+ F=4DW,\qquad F\le b_j<3F\qquad (0\le j<q).
+\]
+The cuts in level \(\ell\ge0\) are \(3^\ell b_j/W\), in the order
+\(j=0,\ldots,q-1\). The proposed rotation sends \(j\) to \(r_j\), where
+\[
+ a_j=\boldsymbol{1}_{j<h},\qquad r_j=j-h+qa_j,\qquad g_j=3^{a_j}.
+\]
+Thus \(r_j\) is the remainder of \(j-h\) modulo \(q\). In a calculation
+at a fixed \(j\) we write \(a,r,g\) for these three quantities.
+
+\paragraph{Test 1 (all higher levels).}
+For each \(j\) verify
+\begin{equation}\label{eq:guard}
+ 3^K(2b_r-gb_j)\ge gW.
+\end{equation}
+
+\paragraph{Test 2 (crossings).}
+For each \(j\), each \(0\le\ell<K\) and every integer \(x\ge D\)
+satisfying
+\begin{equation}\label{eq:cross}
+ W(4x+1)\le 3^\ell b_j,\qquad 3^\ell b_r<gW(2x+1),
+\end{equation}
+verify that \(T^i(x)<D\) for some \(i\le L\).
+The band on \(b_j\) and the first inequality imply \(x<3^K D\).
+We will reduce this finite search to at most one candidate for each
+\((j,\ell)\).
+
+\begin{lemma}\label{lem:carry}
+If the tests pass and \(x_i\ge D\) through \(L\), then for every
+\(\ell\ge0\),
+\[
+ W X(x)\le 3^\ell b_j\quad\Longrightarrow\quad
+ gW(2x+1)\le 3^\ell b_r .
+\]
+\end{lemma}
+\begin{proof}
+For \(\ell<K\), the strict opposite inequality would give a descent
+by Test 2. For \(\ell\ge K\), Test 1 gives
+\[
+ 2\cdot 3^\ell b_r
+ \ge g3^\ell b_j+gW
+ \ge gW(4x+1)+gW=2gW(2x+1).
+\]
+The term \(gW\) is exactly the allowance for the \(+1\) in
+\eqref{eq:identity}.
+\end{proof}
+
+Call \(j+q\ell\) \emph{admissible at \(x\)} if \(WX(x)\le3^\ell b_j\).
+Let \(s(x)\) be the least admissible index. There is one since
+\(3^\ell b_0\) tends to infinity. Every index admissible at \(y\)
+is admissible at \(x\le y\), so \(s\) is nondecreasing even if the
+cuts within a level are unsorted.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Assume the tests pass and \(x_i\ge D\) through step \(L\).
+Take any admissible \(j+q\ell\) and put \(e=x\bmod 2\).
+By Lemma~\ref{lem:carry} and \eqref{eq:identity},
+\[
+ W X(Tx)\le 3^{\ell+e-a} b_r .
+\]
+The only possible negative exponent is \(-1\). In that case the
+right side is less than \(F\), whereas \(Tx\ge D\) gives
+\(WX(Tx)\ge F+W\). Thus \(\ell+e-a\ge0\) and the index
+\[
+ r+q(\ell+e-a)=j+q\ell-h+qe
+\]
+is admissible at \(Tx\). Applying this to \(s(x)\) proves
+\eqref{eq:law}. If \(x_i\ge D\) through \(n+L\), summing this
+inequality over the first \(n\) inputs yields
+\begin{equation}\label{eq:telescope}
+ s(x_n)+nh\le s(x)+q c_n .
+\end{equation}
+If \(x_n\ge x\), monotonicity now gives
+\(nh\le q c_n\). A cycle above the floor supplies the required
+continuation for every \(n\), in particular for \(n=t\).
+\end{proof}
+
+In particular, a crossing at a state \(x_i\) of such a cycle
+would yield \(x_{i+j}=T^j(x_i)<D\) for some \(j\le L\).
+Reducing \(i+j\) modulo the period gives a member of the same
+cycle below its minimum. The input tested in \eqref{eq:cross}
+is the state itself, even when the corresponding cut is far above it.
+
+\section{From the step inequality to a length bound}\label{sec:length}
+
+A positive cycle has an odd input, since halving alone strictly
+decreases the state. Multiplication of the ratios \(T(x_i)/x_i\)
+over the cycle gives
+\begin{equation}\label{eq:product}
+ t\log 2-k\log 3
+   =\sum_{e_i=1}\log\left(1+\frac{1}{3x_i}\right)>0 ,
+\end{equation}
+where \(\log\) denotes the natural logarithm. In particular
+\(k/t<\log 2/\log 3\).
+
+For our application set \(D=2^{71}\) and \(L=65\,536\).
+Table~\ref{tab:grids} specifies three separate applications of
+Theorem~\ref{thm:main}. Sections~\ref{sec:construction}
+and~\ref{sec:run} describe the finite calculations.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{crrr}
+\toprule
+Row & \(q\) & \(h\) & \(K\)\\
+\midrule
+0 & \(217\,976\,794\,617\) & \(137\,528\,045\,312\) & 3\\
+1 & \(1\,411\,629\,234\,715\) & \(890\,638\,885\,193\) & 5\\
+2 & \(2\,605\,281\,674\,813\) & \(1\,643\,749\,725\,074\) & 6\\
+\bottomrule
+\end{tabular}
+\caption{The three grids. The integer \(K\) counts the levels requiring
+orbit tests. Each row gives a separate certificate.}\label{tab:grids}
+\end{table}
+
+For all three rows put
+\[
+ P=1\,193\,652\,440\,098,\qquad H=753\,110\,839\,881 .
+\]
+Direct integer multiplication and rational bounds for the logarithms give
+\begin{equation}\label{eq:det}
+ qH-hP=1,\qquad \frac hq<\frac{\log 2}{\log 3}<\frac HP .
+\end{equation}
+For precision, put \(E(u,v)=(u/v)\log 2-\log 3\).
+For all three rows \(0<E(q,h)<6.54\cdot10^{-24}\), while
+\(-1.59\cdot10^{-25}<E(P,H)<-1.57\cdot10^{-25}\).
+All logarithm comparisons in this paper can be checked by the bounds
+\begin{equation}\label{eq:logs}
+ S(z)<\log\frac{1+z}{1-z}<
+ S(z)+\frac{2z^{201}}{201(1-z^2)},\qquad
+ S(z)=2\sum_{i=0}^{99}\frac{z^{2i+1}}{2i+1},
+\end{equation}
+with \(z=1/3,1/2\) for \(2,3\) respectively. These follow by
+integrating the geometric series for \(2/(1-z^2)\) and bounding
+the remaining denominators by \(201\) from below.
+
+\begin{proof}[Proof of Corollary~\ref{cor:length} given the two tests for row 2]
+A cycle meeting the verified interval reaches \(1\), so every
+nontrivial cycle has minimum at least \(D\). By \eqref{eq:product},
+\eqref{eq:det} and the theorem,
+\[
+ u=tH-kP\ge1,\qquad v=qk-th\ge0 .
+\]
+The determinant identity gives
+\[
+ (t,k)=u(q,h)+v(P,H).
+\]
+Thus \(t\ge q\) and \(k\ge h\), including the case \(v=0\).
+Use row 2 and add \(k\) to \(t\) for the ordinary step count.
+\end{proof}
+
+\section{Constructing and checking the cuts}\label{sec:construction}
+
+\subsection{Choosing the spacing}
+
+Consider first the real cuts \(b_j^*=F3^{j/q}\). The wrap in
+\(r=j-h+qa\) gives the same relative difference at every position,
+\begin{equation}\label{eq:ideal}
+ \frac{2b_r^*}{g}-b_j^*=b_j^*(\exp(\eps)-1),
+ \qquad \eps=\log 2-\frac hq\log 3>0.
+\end{equation}
+This explains the choice of direction in \eqref{eq:det}. For the real
+cuts, Test 1 holds precisely when
+\(4D\,3^K(\exp(\eps)-1)\ge1\), by taking the smallest cut \(F\).
+This expression is about \(1.05\), \(1.27\) and \(1.75\) for the respective
+rows in Table~\ref{tab:grids}. For example, these estimates follow
+from \eqref{eq:logs} and
+\(\eps<\exp(\eps)-1<\eps/(1-\eps)\).
+The computation uses integer cuts and verifies their differences
+directly. The quality of the approximation to the real cuts is
+irrelevant to the proof.
+
+\subsection{An exact integer specification}
+
+Set \(W=2^{52}\), so \(F=2^{125}\). To generate the cuts in a block
+by additions, use a cubic in the binomial basis. Put \(C=2^{240}\)
+and take the following seeds \(p_0\), in row order, chosen near
+\(C3^{1/q}\).
+\begin{center}\small\ttfamily
+1766847064787289313716944447676628225080522413450415828570008717337444372\\
+1766847064779759393126774879283610802103658955537308274307072049129123079\\
+1766847064779129385258593127786162938468751752412763220316174582181123168
+\end{center}
+Form \(p_{i+1}=\floor{p_i^2/C}\) up to the largest bit needed.
+At every multiple \(d\) of \(8192\) in \([0,q)\), start with \(M=C\).
+For each set bit \(i\) of \(d\), in \emph{increasing} order, replace
+\(M\) by \(\floor{Mp_i/C}\). For \(i=0,1,2,3\) in order, record
+\(A_i=\floor{FM/C}\) and then replace \(M\) by
+\(\floor{M(p_0-C)/C}\). Define
+\begin{equation}\label{eq:cubic}
+ b_{d+u}=\sum_{i=0}^3 A_i\binom ui,\qquad
+ 0\le u<8192,\quad d+u<q.
+\end{equation}
+The coefficients at \(d\) are the successive forward differences
+of the block polynomial there. A shift to \(d+u\) gives differences
+\(\sum_{i=s}^3 A_i\binom{u}{i-s}\) of order \(s\), by Pascal's
+identity. Evaluations use the block polynomial even if the last
+few forward differences extend beyond the block.
+
+\subsection{Checking every position in Test 1}
+
+Partition \([0,q)\) into chunks of \(2^{29}\) indices, shortening the
+last. Within a chunk start a new piece whenever \(j\) or \(r_j\)
+starts a new block, including \(r_j=0\) at the wrap. At the first
+index \(j\) the length of the piece is the minimum of the remaining
+chunk length and
+\[
+ q-r_j,\qquad 8192-(j\bmod8192),\qquad 8192-(r_j\bmod8192).
+\]
+Thus \(g\) is constant on a piece, and both arguments increase by
+one at a time within their blocks. The program checks that the
+coefficients are nonnegative, the initial cut in each block is at
+least \(F\), and the last values in each piece are less than \(3F\).
+This proves the band condition throughout.
+
+Let \(N\) be the length of a piece and \(d_0,\ldots,d_3\) the
+forward differences of \(2b_r-gb_j\) at its start, using the two
+block polynomials just described. Put
+\begin{equation}\label{eq:margin}
+ G=d_0+\sum_{i=1}^3 \min(0,d_i)\binom{N-1}{i},\qquad
+ m=\floor{G/g}.
+\end{equation}
+At offset \(u\) the difference is \(\sum_i d_i\binom ui\).
+Since \(0\le\binom ui\le\binom{N-1}i\), it is at least \(G\).
+The program checks \(3^K G\ge gW\) for every piece. This proves
+\eqref{eq:guard} and gives \(g(b_j+m)\le 2b_r\) at every position.
+
+\subsection{Reducing Test 2 to integer labels}
+
+\begin{lemma}[Integrality of a crossing]\label{lem:integer}
+Fix \(j\) and \(0\le\ell<K\). Write \(R=3^\ell\) and let \(m\ge0\)
+be an integer such that \(g(b_j+m)\le 2b_r\).
+If an integer \(x\) satisfies \eqref{eq:cross}, then
+\begin{equation}\label{eq:residue}
+ x=\floor{\frac{Rb_j}{4W}},\qquad
+ W\le Rb_j-4Wx<2W-Rm .
+\end{equation}
+In particular there is at most one such \(x\).
+\end{lemma}
+\begin{proof}
+The second crossing inequality gives
+\[
+ gR(b_j+m)\le 2R b_r<gW(4x+2).
+\]
+The first gives \(Rb_j-4Wx\ge W\). Thus the difference is in
+\([W,2W-Rm)\), a subset of \([0,4W)\). Since \(x\) is an integer,
+it is the Euclidean quotient and the difference is the remainder.
+\end{proof}
+
+The inequalities alone confine \(x\) to a half-open interval of
+length at most \(1/4\) when the interval is nonempty. They still
+hold for rational inputs following prescribed branches. Such an
+interval can contain rational numbers even when it contains no
+integer. The quotient step in Lemma~\ref{lem:integer} and the
+evaluation of the resulting integer orbit are where Test 2 uses
+integrality. It supplies no descent certificate for other points
+in the interval.
+
+To avoid forming the full product write
+\[
+ b_j=4Wi+f,\qquad Rf=4Wc+z,\qquad 0\le f,z<4W.
+\]
+The only possible label is \(x=Ri+c\), with remainder \(z\).
+The implemented filter is
+\begin{equation}\label{eq:filter}
+ W\le z,\qquad z+Rm\le 2W .
+\end{equation}
+It includes the upper endpoint and uses a lower bound for the
+difference. Thus it can retain extra labels. For each retained pair
+\((j,\ell)\) the program checks \(D\le x<3^K D\) and tests the actual
+orbit. Counts below refer to these pairs, with multiplicity.
+
+\subsection{A bounded descent test}
+
+For \(n\ge0\) and integers \(a,y\ge0\) one has
+\begin{equation}\label{eq:jump}
+ T^n(a+2^ny)=T^n(a)+3^{c_n(a)}y .
+\end{equation}
+Here \(T(0)=0\) for the table entry at zero. For one step the inputs
+\(a+2y\) and \(a\) have the same parity, and their images differ by
+\(3^{a\bmod 2}y\). Applying this observation to \(a+2^{n+1}y\)
+leaves a difference \(2^n3^{a\bmod2}y\) after the first step.
+Induction on \(n\), starting with the identity at zero, proves
+\eqref{eq:jump}.
+
+We tabulate \(T^{12}(a)\) and \(3^{c_{12}(a)}\) by ordinary steps
+for \(0\le a<4096\). Given a current value \(v\), use \(a=v\bmod4096\)
+and \(y=\floor{v/4096}\) in \eqref{eq:jump}. Stop successfully at
+an inspected value below \(D\). If \(v\ge 2^{120}\), or fewer than
+twelve steps remain, finish with single steps in arbitrary precision.
+Failure to exhibit a value below \(D\) by step \(65\,536\) aborts
+the computation. A jump can miss an earlier descent. Each successful
+inspection still provides the witness required by Test 2.
+
+One orbit illustrates the need for the large-integer case. In row 1
+at \(j=218\,306\,721\,820\) and \(\ell=4\), the filter selects
+\(x=226\,673\,591\,177\,742\,970\,257\,407\). This is a genuine
+crossing since
+\[
+\begin{aligned}
+ 3^\ell b_j-W(4x+1)&=2\,231\,359\,378\,480\,035,\\
+ gW(2x+1)-3^\ell b_r&=22\,330\,214\,986\,713 .
+\end{aligned}
+\]
+The value at step \(84\) has \(122\) bits. Single steps give the
+first descent below \(D\) at step \(273\), to
+\(2\,140\,833\,548\,257\,084\,332\,313\).
+
+\subsection{Integer sizes}
+
+Inputs to the cubic are generated by arbitrary-precision arithmetic.
+The program checks \(F\le A_0<3F\), \(0<A_1<2^{92}\),
+\(0\le A_2<2^{57}\), \(0\le A_3<2^{21}\) before using fixed-width
+arithmetic. From \eqref{eq:cubic}, even at \(u=8192\) the increase
+in the cut is less than \(2^{107}\), and its first two differences
+are below \(2^{93}\) and \(2^{58}\). This includes the unused update
+at the end of a piece. The binomial coefficients through order three
+use products below \(2^{40}\).
+
+At each piece origin the program checks that \(gb_j\) fits in
+unsigned 128 bits and that \(0\le d_0<16W\). The product \(2b_r\)
+fits by the band condition. The sum of the absolute corrections in
+\eqref{eq:margin} is below \(2^{111}\), by the preceding difference
+bounds and \(g\le3\). Thus the signed calculation of \(3^K G\)
+fits in 128 bits. The products \(Rf\) and \(Rm\) are less than
+\(243\cdot4W\) and \(243\cdot16W\) respectively. Even
+\(z+Rm<(4+243\cdot16)W=3892W<2^{64}\). The quotient is below \(3^K D\).
+
+Both jump coefficients are checked to be below \(2^{20}\).
+The quotient \(y\) in a fixed-width jump is below \(2^{108}\), so
+even the product plus the constant fits in unsigned 128 bits.
+Each chunk accounts for at most \(6\cdot2^{29}\cdot65\,536\)
+steps. Only the sum of the starting labels is taken modulo \(2^{64}\).
+It serves as a checksum and has no role in the inequalities.
+
+\section{Computation}\label{sec:run}
+
+The accompanying \texttt{code/sweep.cpp} implements the preceding
+integer specification independently of the original calculation.
+It takes a row number and generates the cuts without input files.
+OpenMP distributes chunks among threads. A thread constructs just
+the source and destination polynomials it needs, advancing the source
+differences by additions to apply \eqref{eq:filter} at every index.
+Completed chunks are printed in increasing order of their left endpoints.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+ & Row 0 & Row 1 & Row 2\\
+\midrule
+Chunks & 407 & \(2\,630\) & \(4\,853\)\\
+Pieces & \(53\,216\,992\) & \(344\,636\,044\) & \(636\,055\,098\)\\
+Positions & \(217\,976\,794\,617\) & \(1\,411\,629\,234\,715\) & \(2\,605\,281\,674\,813\)\\
+Least \(m\) & \(175\,309\,944\,932\,764\) & \(23\,489\,211\,927\,139\) & \(10\,740\,867\,073\,661\)\\
+\midrule
+Retained at \(\ell=0\) & \(50\,631\,838\,255\) & \(349\,557\,986\,750\) & \(648\,483\,076\,120\)\\
+\(\ell=1\) & \(42\,906\,123\,195\) & \(342\,857\,563\,641\) & \(642\,810\,500\,879\)\\
+\(\ell=2\) & \(19\,793\,484\,576\) & \(322\,758\,596\,259\) & \(625\,790\,199\,450\)\\
+\(\ell=3\) & --- & \(262\,460\,575\,061\) & \(574\,726\,911\,626\)\\
+\(\ell=4\) & --- & \(91\,300\,231\,144\) & \(421\,543\,221\,529\)\\
+\(\ell=5\) & --- & --- & \(73\,253\,182\,785\)\\
+Total retained & \(113\,331\,446\,026\) & \(1\,368\,934\,952\,855\) & \(2\,986\,607\,092\,389\)\\
+\midrule
+Shortcut steps & \(2\,454\,708\,724\,104\) & \(37\,661\,841\,347\,949\) & \(89\,552\,712\,090\,838\)\\
+Latest inspection & 576 & 648 & \(804\)\\
+Large orbits & 0 & 1 & \(1\)\\
+\bottomrule
+\end{tabular}
+\caption{Coverage and descent counts. A jump counts as twelve steps.
+Large orbits reach \(2^{120}\) at inspection. Dashes denote levels
+already covered by Test 1.}\label{tab:run}
+\end{table}
+
+The two partitions into blocks each have \(\lceil q/8192\rceil\)
+starting positions, counting the wrap of the destination. They
+are disjoint as sets of starts since neither \(h\) nor \(h-q\)
+is divisible by \(8192\). The chunk boundaries are source block
+boundaries. Hence each piece count in Table~\ref{tab:run} is
+\(2\lceil q/8192\rceil\).
+
+\begin{proof}[Verification of the finite hypotheses in Corollary~\ref{cor:length}]
+The verification in Table~\ref{tab:run} covered \([0,q)\) for
+each row. All piece bounds passed and every retained input reached
+a value below \(D\) within \(L\) steps. By \eqref{eq:margin} this
+checks Test 1. By \eqref{eq:residue}--\eqref{eq:filter} it checks
+Test 2. Theorem~\ref{thm:main} applies to all three rows.
+\end{proof}
+
+\paragraph{Code and Lean files.}
+\mbox{\url{https://github.com/pml777/collatz-cycle-bound}}
+
+\paragraph{Reproduction.}
+The runs used an AMD EPYC 9224 with GCC 15.2.0, C++20,
+\texttt{-O3 -march=native -fopenmp} and GMP 6.3.0.
+Row 0 took \(264.05\) seconds on 24 threads. Row 1 took
+\(5268.72\) seconds of elapsed time including one interruption.
+It started on 24 threads, was restricted to eight CPUs, then resumed
+after \(1\,516\) complete chunks on eight threads. Only the starting
+index changed, to \(813\,896\,302\,592\). The joined transcript has
+no gap or overlap. Two independently written programs agree on every
+record and both ordered digests for rows 0 and 1.
+
+We extended the program to six levels and checked that row 0 again
+gave exactly the same records, with a sixth zero count.
+One full run on eight threads checked row 2 in \(17056.37\) seconds.
+A separate implementation checked twelve complete chunks, including
+the two ends and the wrap at \(j=h\). It verified Test 1 at each
+position, checked containment of every exact crossing in the retained
+set, and reproduced each of the twelve records. The zero-based chunk
+numbers were 0, 500, 1000, 1500, 2000, 2500, 3061, 3500, 4000, 4500, 4800, 4852.
+
+Each line gives in decimal the two endpoints of a half-open chunk,
+six counts in increasing level order (zero for unused levels), the
+total and maximum step counts, the number of orbits reaching the
+large-integer threshold at inspection, the least \(m\), the piece
+count and the sum of retained labels modulo \(2^{64}\). Fields
+are separated by single spaces and each line ends with a line feed.
+The original transcripts of rows 0 and 1 had five count fields.
+For those rows the verifier checks and removes the sixth zero count
+before hashing. Row 2 uses all six counts. The ordered SHA-256
+digests in row order are
+\begin{center}\small\ttfamily
+08da97909a107a231301085b830a59a3b8c51de8d62b41f14fbd65449dd39032\\
+8805e85639941affb1f5faf6faf15d2b67da8e3c99a03e6c0a3a0cd8d98e69f1\\
+176e4247768d02f9fe41d4dce003a80a5cdc471e0f05511be917d86bcc1b8544
+\end{center}
+The script \texttt{code/verify.py} checks coverage, digests and
+the rational comparisons. A digest identifies a transcript.
+The proof of coverage of the crossing set is the argument in
+Section~\ref{sec:construction}.
+
+\paragraph{Scope of the formal verification.}
+The core deduction is machine-checked in Lean 4.19.0 with a pinned
+toolchain and only standard axioms. The files verify the deduction from the
+band and the two tests, the residue implication, the jump identity,
+the determinants and the integer length bound given \(kP<tH\).
+The definition of \(T\) is included in the files. The logarithm
+bounds, the published convergence verification and the execution
+of the native computation are outside this formalization.
+
+\section{Comparison with earlier bounds}\label{sec:comparison}
+
+The use of rational approximations in this problem is classical.
+Eliahou~\cite{Eliahou} obtained a lower bound of \(17\,087\,915\)
+shortcut steps from a minimum greater than \(2^{40}\), together
+with a more precise restriction on the possible periods.
+Sinisalo~\cite{Sinisalo} tabulated upper approximations to
+\(\log_2 3\), including the first two fractions in Table~\ref{tab:grids}.
+Simons and de Weger~\cite{Simons} combined estimates for runs of
+successive odd inputs with bounds for linear forms in logarithms.
+Their 2005 result excludes nontrivial cycles with at most \(68\)
+local minima. Hercher~\cite{Hercher} raised this to \(91\).
+The 2026 corrigendum to that paper replaces an argument in the
+proof of its Theorem~21 and preserves the conclusions.
+Counting local minima and counting all odd inputs give different
+questions. The comparison below concerns all odd inputs, without a
+restriction on the number of runs.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lcr}
+\toprule
+Method & Verification used & Odd terms, at least\\
+\midrule
+Classical minimum bound & below \(2^{71}\) & \(72\,057\,431\,991\)\\
+Hercher~\cite{Hercher} & through \(3\cdot 2^{69}\) & \(1.375\cdot10^{11}\)\\
+Rotating cuts & below \(2^{71}\) & \(1\,643\,749\,725\,074\)\\
+\bottomrule
+\end{tabular}
+\caption{Lower bounds without restrictions on the parity word.
+Barina's verification supplies all three inputs.}\label{tab:comparison}
+\end{table}
+
+\subsection{Holding the verified range fixed}
+
+For any minimum at least \(D\), \eqref{eq:product} and
+\(\log(1+z)<z\) for \(z>0\) give the elementary constraint
+\begin{equation}\label{eq:minimum}
+ 0<E(t,k)<\frac{1}{3D}.
+\end{equation}
+We spell out its integer consequences to separate the effect of
+a larger verification range from that of a stronger inequality.
+Use pairs in the order (shortcut steps, odd inputs),
+\[
+ \begin{aligned}
+ B&=(103768467013,65470613321),\\
+ C'&=(10439860591,6586818670),\\
+ A&=B+C'=(114208327604,72057431991).
+ \end{aligned}
+\]
+For a pair \(U\) write \(E(U)\) for \(E\) of its two entries.
+Directly, \(\det(C',B)=1\) with the pairs as rows. From
+\eqref{eq:logs} we obtain
+\[
+ E(B)<0<E(A)<\frac1{3\cdot2^{71}}<E(A+C'),
+ \qquad E(C')>\frac1{3\cdot2^{68}} .
+\]
+At either \(D=2^{68}\) or \(D=2^{71}\), the slope \(t/k\)
+in \eqref{eq:minimum} lies strictly between the slopes of \(B\)
+and \(C'\). The determinant therefore writes \((t,k)=iC'+jB\)
+with positive integer coefficients, by the same calculation as in
+Section~\ref{sec:length}. Both coordinates are minimized at
+\(i=j=1\), and \(A\) meets \eqref{eq:minimum}. The least odd count
+allowed by this inequality alone is thus \(72\,057\,431\,991\)
+at both floors.
+
+Hercher's separate computation with odd runs and residue classes
+\cite[Corollary 29 and Remark 30]{Hercher} gives
+\(k>1.375\cdot10^{11}\) once convergence is verified through
+\(3\cdot 2^{69}\). This input is included in Barina's range.
+At \(D=2^{71}\) the bound removes \(A\). If \(j=1\) and \(i\ge2\),
+the slope is at least that of \(A+C'\), which violates
+\eqref{eq:minimum}. Hence \(j\ge2\). The least possible pair in
+these two scalar tests is \(C'+2B\), exactly row 0. This also gives
+the ordinary period \(355\,504\,839\,929\) quoted by
+Barina~\cite[Section 6]{Barina}. See also the calculation in
+\cite[Section 1]{firstexit}.
+
+At the same verified floor, row 1 gives \(k\ge890\,638\,885\,193\),
+about \(6.48\) times the previous bound. Row 2 gives
+\(k\ge1\,643\,749\,725\,074\), an improvement by a factor of
+\(11.95\) over \(137\,528\,045\,312\).
+A single inequality excludes every pair with \(t/k>q_2/h_2\),
+where the subscripts denote rows. In particular
+\(q_0h_2-q_2h_0=2\) and \(q_1h_2-q_2h_1=1\).
+Every positive multiple of either earlier pair therefore violates
+\(th_2\le q_2k\), with no coprimality requirement. Likewise
+\(q_0h_1-q_1h_0=1\), so row 1 alone eliminates all multiples of
+row 0. Equality on row 2 is allowed.
+
+Wang's preprint on the number of local minima lists as external
+input (I2) on p.~3~\cite{Wang} the assertion
+``For every non-trivial cycle, \(K>7\cdot10^{11}\).''
+Here \(K\) denotes the odd count. The bounds in the cited table of
+Simons and de Weger
+\cite[Corollary 11]{Simons} depend on the number of local minima.
+For example, the entry for \(38\,119\) to \(263\,748\) minima
+uses the denominator \(137\,528\,045\,312\).
+Our comparison uses Hercher's unrestricted result and our proof
+is independent of that input.
+
+\subsection{What is new relative to prior work}
+
+This is the first improvement of the odd-term bound for all
+nontrivial positive cycles since Hercher's 2023 result~\cite{Hercher}.
+Our literature search through 19 December 2026 covered journal
+articles, arXiv, Zenodo and rStation preprints, including the
+height-restricted results~\cite{cylinder,ladder,transfer}, and
+public computational and formal verification projects.
+
+Sinisalo's Table~1~\cite{Sinisalo} already lists the fraction
+\(1411629234715/890638885193\) of row 1. The classical argument
+reaches that denominator at a verification level of about
+\(5.1\cdot10^{22}\) and the next one, \(1\,643\,749\,725\,074\),
+at \(3.81\cdot10^{23}\) (Section~\ref{sec:scaling}).
+We reach both from \(2^{71}\). Hercher obtains his improvement by studying
+odd runs following local minima and using the resulting bounds
+with continued fractions. We obtain ours by testing the integer
+labels at which a proposed inequality on a single step can fail.
+
+Logarithmic coordinates for the Collatz map have been studied as
+perturbations of circle rotations. For example, Honarvar Shakibaei
+Asli~\cite{Asli} uses the phase of \(\log_6(x+1/5)\) for the ordinary
+map. A related approach~\cite{phase} restricts the binary phases
+at which consecutive odd steps occur.
+
+Rotating a cyclic parity word has a long history, including work of
+Halbeisen and Hungerb\"uhler~\cite{Halbeisen}. The rStation papers
+112 and 113~\cite{bands,gap} rotate to a cut maximizing a centred
+sum of divisions. They compare prefix sums with a line of slope
+\(t/k\) determined by the cycle itself. An integer deficit from the
+floored line increases by at most one per step. Its maximum is
+the canonical height. Paper 119~\cite{cylinder} excludes the row 0
+pair at height at most one and states that ``the record itself is
+not moved''. Papers 141 and 151~\cite{ladder,transfer} use the
+same ladder of intermediate fractions, including row 1, to reach
+much higher periods under that height restriction. The oriented
+crossings in paper 253~\cite{oriented} concern comparisons of
+two states separated by a prescribed number of steps.
+
+We developed the rotating-cut construction independently of these
+rStation manuscripts. The new method combines the approximation
+ladder~\cite{Sinisalo} with fixed upper cuts repeated at powers of
+three, an exact allowance for the \(+1\) and a finite sweep of
+crossing labels. The cuts are fixed before any orbit is chosen.
+Lemma~\ref{lem:carry} is the step that removes
+the height restriction. At levels \(\ell\ge K\), Test 1 absorbs
+the additive correction for every state, however large. Below
+\(K\), Lemma~\ref{lem:integer} and Test 2 cover every possible
+integer crossing, whatever parity word preceded it. The level
+\(\ell\) measures the scale of a cut. No bound on a prefix
+deficit and no choice of origin in the cycle enter this argument.
+
+\section{Scaling with the verified range}\label{sec:scaling}
+
+The classical bound changes in steps. An upper fraction \(q/h\)
+remains possible under \eqref{eq:minimum} until the floor reaches
+\[
+ D_{\rm cl}(q,h)=\frac{1}{3E(q,h)} .
+\]
+At that point the slope must be strictly less than \(q/h\).
+If \(P/H<\log_2 3<q/h\) with \(qH-hP=1\), the two coefficients
+in Section~\ref{sec:length} are then both positive. Thus every possible denominator
+is at least \(h+H\). For the three rows in Table~\ref{tab:grids}
+we have \((q_{i+1},h_{i+1})=(q_i,h_i)+(P,H)\) for \(i=0,1\).
+By \eqref{eq:logs}, writing \(D_i=D_{\rm cl}(q_i,h_i)\),
+\[
+\begin{aligned}
+ 5.10125\cdot10^{22}&<D_0<5.10126\cdot10^{22},\\
+ 3.80764\cdot10^{23}&<D_1<3.80765\cdot10^{23},\\
+ 8.29255\cdot10^{23}&<D_2<8.29256\cdot10^{23}.
+\end{aligned}
+\]
+Below \(D_i\) the row \(i\) pair itself satisfies \eqref{eq:minimum}.
+The classical argument of Eliahou and Sinisalo therefore reaches
+the \emph{lengths} \(h_1\) and \(h_2\) at approximately \(21.6\)
+and \(161\) times \(2^{71}\), respectively. To force the row 2
+\emph{slope} bound by that argument requires about \(351\)
+times \(2^{71}\), and then the inequality is strict.
+
+For rotating cuts the floor instead affects the work needed
+to establish a given inequality. Since \(\eps=(h/q)E(q,h)\), the
+least number of lower levels for the ideal cuts is the least
+nonnegative \(K\) satisfying
+\[
+ 3^K\ge\frac{1}{4D(\exp(\eps)-1)}.
+\]
+At fixed \(q/h\), tripling \(D\) saves one such level whenever
+\(K>0\). At fixed \(D\), choosing a closer upper approximation
+reduces the available margin. Integer cuts still have to pass
+Test 1. There are \(qK\) possible crossings to examine, each with
+at most \(L\) steps of orbit computation. Thus a larger verified
+range reduces the work for the ideal grid, while the actual
+denominator attainable also depends on the descents in Test 2.
+These computations supply no asymptotic law for those descents.
+
+\section{Limitations}\label{sec:scope}
+
+The computation certifies three rows at a fixed floor. The resulting
+slope interval still contains infinitely many rational numbers.
+Applying the same inequality at a larger minimum leaves its right
+endpoint unchanged. The method gives no conclusion about divergent
+orbits. The length bound uses the published convergence verification
+and the native integer calculations of Section~\ref{sec:run}.
+It therefore relies on the compiler, arithmetic libraries and
+hardware used for those calculations. The code uses GMP for large
+integers. The two implementations share the mathematical specification.
+A common error in it could survive agreement of their outputs.
+For row 2 only a sample was independently recomputed. The proof
+relies on the single full computation for that row.
+The comparisons in
+Section~\ref{sec:comparison} identify the ingredients already
+present in earlier work, including recent preprints. A literature
+search cannot establish priority conclusively.
+
+\paragraph{Checks on maps with known cycles.}
+Replace the odd step by \((3x+d)/2\) for an odd integer \(d\).
+In the coordinate \(X_d(x)=4x+d\) the next value is
+\(3^{x\bmod2}(2x+d)\). With the same \(g(b_j+m)\le 2b_r\),
+the calculation of Lemma~\ref{lem:integer} now gives
+\[
+ dW\le \delta=Rb_j-4Wx<2dW-Rm,\qquad
+ \delta\equiv Rb_j\pmod{4W}.
+\]
+One must consider every representative in this interval. In the
+following checks take \(q=13,\ h=8,\ K=2,\ W=32\), set \(D\) equal
+to the cycle minimum, and use \(b_j=\floor{4DW\,3^{j/13}}\).
+These small floors can be checked by raising integers to power 13.
+
+For \(d=-1\) the interval is empty for \(m\ge0\), which holds
+at all 13 cuts for both cycles
+\[
+ (5,7,10),\qquad (17,25,37,55,82,41,61,91,136,68,34).
+\]
+Their pairs \((t,k)=(3,2),(11,7)\) satisfy \(th\le qk\).
+In both cases \(2^t<3^k\), reversing the strict sign needed
+in \eqref{eq:product}. Neither cycle is excluded.
+
+For \(d=5=2^5-3^3\), the cycle \(19,31,49,76,38\) has
+\(th=40>39=qk\). At \(j=1,\ \ell=0,\ x=19\) we get
+\[
+ W(4x+5)=2592\le b_1=2646,\qquad
+ b_6=4038<3W(2x+5)=4128 .
+\]
+Taking \(m=\floor{(2b_6-3b_1)/3}=46\) gives
+\(\delta=214\in[160,274)\). Using the quotient for \(d=1\)
+would give \(20\) and miss the crossing at \(19\). Its orbit
+never drops below \(19\), so the descent test fails. Dividing
+this cycle by five gives a rational cycle for the original
+branches and illustrates why the integer hypothesis matters.
+
+\section{Further directions}
+
+\emph{Speculation.} Each row closes a slope interval with two finite
+tests. A uniform argument for both tests along the upper convergents
+to \(\log_2 3\) could in principle exclude all nontrivial cycles,
+by Theorem~\ref{thm:main} and \eqref{eq:product}. At a fixed floor,
+reapplying a single row gives the same slope bound and supplies
+no descent witnesses for the next row.
+
+The uniform requirement is strong. Suppose Test 1
+holds along these rows and put \(u_j=\log(b_j/F)-(j/q)\log 3\).
+Then \(0<\log(2b_r/(gb_j))=\eps+u_r-u_j\). As the shift is a
+single cycle, \(\max u-\min u\le q\eps\to0\), using the convergent
+error \(O(h^{-2})\). The band gives \(u_0\ge0\) and
+\(u_{q-1}<(\log 3)/q\), so \(u_j\to0\) uniformly.
+For any fixed \(x\ge D\), choose a level and positions with
+\(4D\,3^{\ell+j/q}\to4x+3/2\). Both \(3^\ell b_j/W\) and
+\(2\cdot3^\ell b_r/(gW)\) tend to this same interior point of
+\((4x+1,4x+2)\). Hence \(x\) is eventually a crossing, necessarily
+below level \(K\). With a separate deadline per finite row, Test 2
+on all these rows is equivalent to descent below \(D\)
+for every \(x\ge D\). At \(D=2^{71}\), with the verified range,
+this is the full convergence assertion. No such uniform descent
+argument is known. The finite slope bounds alone say nothing about
+divergent orbits.
+
+\paragraph*{Acknowledgement.}
+AI systems assisted this work. The author takes full responsibility.
+
+\small
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

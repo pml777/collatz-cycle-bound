@@ -1,0 +1,103 @@
+# Reproducing the finite tests
+
+Run these commands from this directory on a 64-bit Linux system with
+GCC supporting C++20, unsigned and signed 128-bit integers, OpenMP,
+GMP with C++ headers, and Python 3.9 or newer. The verifier uses only
+the Python standard library. The sweep reads no files.
+
+```sh
+set -e
+python3 controls.py
+g++ -std=c++20 -O3 -march=native -Wall -Wextra -fopenmp sweep.cpp -lgmpxx -lgmp -o sweep
+export OMP_NUM_THREADS=8 OMP_DYNAMIC=false OMP_WAIT_POLICY=PASSIVE
+./sweep 0 > row0.txt
+python3 verify.py 0 row0.txt
+./sweep 1 > row1.txt
+python3 verify.py 1 row1.txt
+./sweep 2 > row2.txt
+python3 verify.py 2 row2.txt
+```
+
+Choose the thread count to suit the machine. The computations used
+an AMD EPYC 9224 with GCC 15.2.0 and GMP 6.3.0.
+Row 0 ran in 264.05 seconds with 24 threads. Row 1 took 5268.72 seconds
+of wall time including a restart. It began with 24 workers, was limited to
+eight CPUs and resumed with eight workers after 1,516 complete chunks.
+The only change at restart was to set the initial `lo` in the OpenMP loop
+to 813896302592. The two parts were joined in order. The published command
+uses a single run starting at zero.
+Row 2 ran on eight threads for 17056.37 seconds.
+The thread count affects elapsed time and leaves the record order fixed.
+The `-march=native` option is optional when building for a different CPU.
+
+## What is checked
+
+The small controls apply the residue calculation to two cycles of the
+minus rule and one cycle of the rule with offset five. They find zero,
+zero and one on-cycle crossings, respectively. All three cycles survive.
+The offset-five case would be missed by reusing the quotient for offset one.
+
+For each row, the program constructs the integer cuts in blocks of
+8,192. It splits the index range whenever either block changes, including
+the wrap of the rotated index. A bound on the cubic difference proves
+Test 1 throughout each resulting piece. For Test 2 it enumerates a
+superset of the integer crossings, tests every retained orbit and exits
+with an error unless it observes a value strictly below `2^71` within
+65,536 shortcut steps. The [paper](../paper/grid_bound.pdf) derives the
+filter and the 12-step jump rule. It also gives an example requiring
+the arbitrary-precision fallback.
+
+Each line has 14 integers separated by single spaces, with a final LF.
+The first two fields are the included and excluded endpoints of a chunk
+of at most `2^29` positions. Next come the six counts at levels 0
+through 5, padded by zeros, then total steps, maximum steps, number of
+orbits reaching `2^120` at inspection, minimum piece margin `m`, number
+of pieces and the sum of retained inputs modulo `2^64`. A position
+can contribute at several levels. Each jump counts as twelve steps.
+The maximum is the latest successful inspection.
+
+Use the transcript only after the sweep exits successfully.
+The verifier checks the rational comparisons, coverage and ordered
+SHA-256 before printing totals. The ordered digest includes every line, with no header, footer,
+timestamps or worker numbers. The original two computations used five
+count columns. To match their digests on rows 0 and 1, the verifier checks
+the added sixth count is zero and removes just that field before hashing.
+For row 2 it hashes all 14 fields as written.
+
+## Expected verifier output
+
+```text
+row 0 sha256 08da97909a107a231301085b830a59a3b8c51de8d62b41f14fbd65449dd39032
+positions 217976794617 chunks 407 pieces 53216992
+by lift 50631838255 42906123195 19793484576 total 113331446026
+steps 2454708724104 maximum 576 large 0
+least margin 175309944932764 sum mod 2^64 11711290040364753566
+row 1 sha256 8805e85639941affb1f5faf6faf15d2b67da8e3c99a03e6c0a3a0cd8d98e69f1
+positions 1411629234715 chunks 2630 pieces 344636044
+by lift 349557986750 342857563641 322758596259 262460575061 91300231144 total 1368934952855
+steps 37661841347949 maximum 648 large 1
+least margin 23489211927139 sum mod 2^64 15582340550653902053
+row 2 sha256 176e4247768d02f9fe41d4dce003a80a5cdc471e0f05511be917d86bcc1b8544
+positions 2605281674813 chunks 4853 pieces 636055098
+by lift 648483076120 642810500879 625790199450 574726911626 421543221529 73253182785 total 2986607092389
+steps 89552712090838 maximum 804 large 1
+least margin 10740867073661 sum mod 2^64 16447190322521747599
+```
+
+## Independent checks
+
+The SHA-256 of the six-level source is
+`a1af507ab8796faee88f92b32358ba3ea64c27a8e1cf1b5e1d9f2c8589f2f37b`.
+The four changes to the earlier scanner are the extra power, the sixth
+count field, the row definition with argument selection, and dispatch
+to six levels. This binary also reproduced all 407 records of row 0 with
+only the sixth zero count added. The original five-level source had SHA-256
+`eea712adf828f41c2432985ec91c42887d0e783e4510cebed4edf07bdeb9d60b`.
+The restart with the one changed loop origin had SHA-256
+`d87dd980fa07f07fdcc900e73e176bb93e8b5ce7114e52aa77a36b29cfff44c7`.
+
+Two independent implementations produced identical full records for
+rows 0 and 1. Row 2 had one full run. A separate exact calculation
+checked chunks 0, 500, 1000, 1500, 2000, 2500, 3061, 3500, 4000, 4500, 4800, 4852 (zero-based), including both ends and the
+rotation wrap, against all 14 fields. The sample checks establish
+agreement on those chunks only.
