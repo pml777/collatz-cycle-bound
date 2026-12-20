@@ -1,5 +1,7 @@
 # A rotating-cut method and a new lower bound for the length of Collatz cycles
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25451873.svg)](https://doi.org/10.5281/zenodo.25451873)
+
 [Read the paper](paper/grid_bound.pdf) · [Reproduce the three computations](code/README.md) · [Source code](https://github.com/pml777/collatz-cycle-bound)
 
 A finite test on upper bounds for `4x+1` yields a one-step inequality for
