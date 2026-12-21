@@ -2,7 +2,7 @@ Title
 A rotating-cut method and a new lower bound for the length of Collatz cycles
 
 Abstract
-Every nontrivial positive Collatz cycle has at least $1\,643\,749\,725\,074$ odd terms and $2\,605\,281\,674\,813$ shortcut steps, improving Hercher's 2023 bound of $1.375\cdot10^{11}$ odd terms by a factor of $11.95$. Our new method bounds the ratio of steps to odd terms at any verified floor using two finite tests on rotating cuts for $4x+1$ and the integers that cross them. With verification to $2^{71}$, this first improvement for all cycles since 2023 attains a length bound that the classical argument reaches only at about $3.81\cdot10^{23}$, or $161$ times that floor. We provide open code and a Lean proof of the deduction from the tests. For each grid, two independent implementations agree on every record and the ordered digest.
+Every nontrivial positive Collatz cycle has at least $1\,643\,749\,725\,074$ odd terms and $2\,605\,281\,674\,813$ shortcut steps, improving Hercher's 2023 bound of $1.375\cdot10^{11}$ odd terms by a factor of $11.95$. Our new method bounds the ratio of steps to odd terms at any verified floor using two finite tests on rotating cuts for $4x+1$ and the integers that cross them. With verification to $2^{71}$, this improvement for all cycles since 2023 attains a length bound that the classical argument reaches only at about $3.81\cdot10^{23}$, or $161$ times that floor. We provide open code and a Lean proof of the deduction from the tests. For each grid, two independent implementations agree on every record and the ordered digest.
 
 Primary category
 math.NT

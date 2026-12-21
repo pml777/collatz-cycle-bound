@@ -38,7 +38,7 @@ odd terms by a factor of \(11.95\).
 Our new method bounds the ratio of steps to odd terms at any
 verified floor using two finite tests on rotating cuts for \(4x+1\)
 and the integers that cross them.
-With verification to \(2^{71}\), this first improvement for all cycles
+With verification to \(2^{71}\), this improvement for all cycles
 since 2023 attains a length bound that the classical argument reaches
 only at about \(3.81\cdot10^{23}\), or \(161\) times that floor.
 We provide open code and a Lean proof of the deduction from the tests.
@@ -87,10 +87,10 @@ It has at least \(2\,605\,281\,674\,813\) shortcut steps and at least
 halving separately.
 \end{corollary}}
 
-At the same verified floor the new record raises the shortcut
+At the same verified floor the new bound raises the shortcut
 bound from \(217\,976\,794\,617\) to \(2\,605\,281\,674\,813\).
-This is the first improvement for unrestricted cycles since
-Hercher~\cite{Hercher} in 2023 (Section~\ref{sec:comparison}).
+This improves Hercher's 2023 bound~\cite{Hercher} for unrestricted
+cycles (Section~\ref{sec:comparison}).
 
 \section{A finite criterion for the step inequality}\label{sec:law}
 
@@ -646,7 +646,7 @@ the ordinary period \(355\,504\,839\,929\) quoted by
 Barina~\cite[Section 6]{Barina}.
 
 At the same verified floor, row 1 gives \(k\ge890\,638\,885\,193\),
-about \(6.48\) times the previous bound. Row 2 gives
+about \(6.48\) times Hercher's bound. Row 2 gives
 \(k\ge1\,643\,749\,725\,074\), an improvement by a factor of
 \(11.95\) over \(137\,528\,045\,312\).
 A single inequality excludes every pair with \(t/k>q_2/h_2\),
@@ -670,8 +670,8 @@ is independent of that input.
 
 \subsection{What is new relative to prior work}
 
-This is the first improvement of the odd-term bound for all
-nontrivial positive cycles since Hercher's 2023 result~\cite{Hercher}.
+This improves Hercher's 2023 odd-term bound~\cite{Hercher} for all
+nontrivial positive cycles.
 Our literature search through 19 December 2026 covered journal
 articles, arXiv, Zenodo and rStation preprints, including the
 height-restricted results~\cite{cylinder,ladder,transfer}, and
