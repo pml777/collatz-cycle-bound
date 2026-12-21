@@ -1,6 +1,6 @@
 # A rotating-cut method and a new lower bound for the length of Collatz cycles
 
-Paper: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25468478.svg)](https://doi.org/10.5281/zenodo.25468478) · Code archive: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25451873.svg)](https://doi.org/10.5281/zenodo.25451873)
+Paper: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25468478.svg)](https://doi.org/10.5281/zenodo.25468478) · Code archive: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25451873.svg)](https://doi.org/10.5281/zenodo.25451873) · Lean proof: [![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-12-21-000057.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-21-000057)
 
 [Read the paper](paper/grid_bound.pdf) · [Reproduce the three computations](code/README.md) · [Source code](https://github.com/pml777/collatz-cycle-bound)
 
