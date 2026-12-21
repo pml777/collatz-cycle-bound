@@ -96,8 +96,9 @@ only the sixth zero count added. The original five-level source had SHA-256
 The restart with the one changed loop origin had SHA-256
 `d87dd980fa07f07fdcc900e73e176bb93e8b5ce7114e52aa77a36b29cfff44c7`.
 
-Two independent implementations produced identical full records for
-rows 0 and 1. Row 2 had one full run. A separate exact calculation
-checked chunks 0, 500, 1000, 1500, 2000, 2500, 3061, 3500, 4000, 4500, 4800, 4852 (zero-based), including both ends and the
-rotation wrap, against all 14 fields. The sample checks establish
-agreement on those chunks only.
+For each row, two independent implementations produced identical full
+records and the same ordered digest. For row 2 the second is a
+separately written C program, compiled with Clang 20.1.8 on the same
+machine. It checked all 4,853 chunks against all 14 fields in 26017.95
+seconds on eight threads, with no Test 1 failure and no exact crossing
+outside the retained set.
