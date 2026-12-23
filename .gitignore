@@ -9,3 +9,9 @@
 *.log
 *.out
 __pycache__/
+/code/forward
+/code/forward_check
+/code/first.txt
+/code/second.txt
+/code/start.txt
+/code/start_check.txt

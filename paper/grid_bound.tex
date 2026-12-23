@@ -23,7 +23,7 @@
   #1\end{minipage}}\par\endgroup\medskip}
 \title{\papertitle}
 \author{\paperauthor}
-\date{20 December 2026}
+\date{23 December 2026}
 \setlength{\emergencystretch}{1em}
 \raggedbottom
 
@@ -32,18 +32,16 @@
 
 \begin{abstract}
 Every nontrivial positive Collatz cycle has at least
-\(1\,643\,749\,725\,074\) odd terms and \(2\,605\,281\,674\,813\)
-shortcut steps, improving Hercher's 2023 bound of \(1.375\cdot10^{11}\)
-odd terms by a factor of \(11.95\).
-Our new method bounds the ratio of steps to odd terms at any
-verified floor using two finite tests on rotating cuts for \(4x+1\)
-and the integers that cross them.
-With verification to \(2^{71}\), this improvement for all cycles
-since 2023 attains a length bound that the classical argument reaches
-only at about \(3.81\cdot10^{23}\), or \(161\) times that floor.
-We provide open code and a Lean proof of the deduction from the tests.
-For each grid, two independent implementations agree on every record
-and the ordered digest.
+\(2\,396\,860\,564\,955\) odd terms and \(3\,798\,934\,114\,911\)
+shortcut steps. We join two sequences of rotating upper cuts.
+One uses part of a previously checked grid for \(4x+1\).
+The other advances a cut for \(x\) by an integer recurrence
+and tests the few possible crossings at each position.
+The combined bound is \(1.458\) times the earlier odd-term bound
+of \(1\,643\,749\,725\,074\) at the same verified floor \(2^{71}\).
+We give the finite tests, code, transcripts and a Lean proof
+of the deduction from the tests and the convergence verification
+below the floor.
 \end{abstract}
 
 \section{A bound for all cycles}\label{sec:statement}
@@ -79,18 +77,19 @@ Assume the convergence verification below \(2^{71}\) reported
 by Barina~\cite[Section 6]{Barina}. Every nontrivial positive
 Collatz cycle satisfies
 \[
- \log_2 3 < \frac{t}{k}\le\frac{2605281674813}{1643749725074},
- \qquad k\ge 1\,643\,749\,725\,074.
+ \log_2 3 < \frac{t}{k}\le\frac{3798934114911}{2396860564955},
+ \qquad k\ge 2\,396\,860\,564\,955.
 \]
-It has at least \(2\,605\,281\,674\,813\) shortcut steps and at least
-\(4\,249\,031\,399\,887\) steps counting \(3x+1\) and its following
+It has at least \(3\,798\,934\,114\,911\) shortcut steps and at least
+\(6\,195\,794\,679\,866\) steps counting \(3x+1\) and its following
 halving separately.
 \end{corollary}}
 
-At the same verified floor the new bound raises the shortcut
-bound from \(217\,976\,794\,617\) to \(2\,605\,281\,674\,813\).
-This improves Hercher's 2023 bound~\cite{Hercher} for unrestricted
-cycles (Section~\ref{sec:comparison}).
+Section~\ref{sec:joined} derives the corollary by joining part of
+the grid of row 2 to a sequence of \(2^{41}\) further comparisons.
+The odd-term bound is about \(17.43\) times Hercher's 2023
+bound~\cite{Hercher} for unrestricted cycles
+(Section~\ref{sec:comparison}).
 
 \section{A finite criterion for the step inequality}\label{sec:law}
 
@@ -247,7 +246,7 @@ with \(z=1/3,1/2\) for \(2,3\) respectively. These follow by
 integrating the geometric series for \(2/(1-z^2)\) and bounding
 the remaining denominators by \(201\) from below.
 
-\begin{proof}[Proof of Corollary~\ref{cor:length} given the two tests for row 2]
+\begin{proof}[Length bound for any of the three rows given its tests]
 A cycle meeting the verified interval reaches \(1\), so every
 nontrivial cycle has minimum at least \(D\). By \eqref{eq:product},
 \eqref{eq:det} and the theorem,
@@ -259,7 +258,7 @@ The determinant identity gives
  (t,k)=u(q,h)+v(P,H).
 \]
 Thus \(t\ge q\) and \(k\ge h\), including the case \(v=0\).
-Use row 2 and add \(k\) to \(t\) for the ordinary step count.
+The same determinant argument will apply to the joined list.
 \end{proof}
 
 \section{Constructing and checking the cuts}\label{sec:construction}
@@ -446,10 +445,144 @@ Each chunk accounts for at most \(6\cdot2^{29}\cdot65\,536\)
 steps. Only the sum of the starting labels is taken modulo \(2^{64}\).
 It serves as a checksum and has no role in the inequalities.
 
+\section{Joining two sequences of cuts}\label{sec:joined}
+
+A cycle can be compared with a list of cuts even when the list
+takes a different number of steps to repeat. This lets us keep
+part of row 2 and compute the rest in order of use. In this section
+\(q,h,b_j\) refer to row 2. Put
+\[
+ n=q+P=3\,798\,934\,114\,911,\qquad
+ a=h+H=2\,396\,860\,564\,955.
+\]
+We have \(qa-nh=nH-aP=1\). The list has \(n\) steps.
+At step \(i\), let
+\[
+ B_i=\lceil ia/n\rceil\ (0\le i\le n),\qquad \delta_i=B_{i+1}-B_i,\qquad
+ 0\le i<n .
+\]
+Each \(\delta_i\) is zero or one and their sum is \(a\).
+If \(x\) is the state and \(e=x\bmod 2\), we will carry an
+upper bound at level \(\ell\) to one at level
+\(\ell+e-\delta_i\). The schedule is independent of \(x\).
+
+\paragraph{Which row 2 positions are used.}
+Write \(R=2^{41}\), \(U=2^{15}\) and put
+\[
+ j_i=(-ih)\bmod q,\qquad p_i=((n-i)h)\bmod q .
+\]
+For \(0\le i\le R\) we have \(B_i=\lceil ih/q\rceil\).
+Indeed \(a/n=h/q+1/(qn)\), and for \(0<i\le R<q\)
+the nonintegral \(ih/q\) is at least \(1/q\) below its ceiling.
+For \(R\le i\le n\) we have \(B_i=a-\floor{(n-i)h/q}\),
+since adding \((n-i)/(qn)<1/q\) to \((n-i)h/q\) leaves
+its floor unchanged. Subtraction gives
+\[
+ \delta_i=
+ \begin{cases}
+  \boldsymbol{1}_{j_i<h} & 0\le i<R,\\
+  \boldsymbol{1}_{p_i<h} & R\le i<n.
+ \end{cases}
+\]
+On the second part \(p_{i+1}=r_{p_i}\), exactly the rotation
+used in Lemma~\ref{lem:carry}. The positions \(j_R\) and \(p_R\)
+differ by one. The change of coordinate below accounts for this.
+
+\paragraph{The forward calculation.}
+On the first part use \(Ux\le 3^\ell C_i\).
+We specify the \(C_i\) in \(8192\) pieces of length \(s=2^{28}\).
+At \(i=bs\), \(0\le b\le8192\), take
+\[
+ C_{b,0}=\floor{\frac{U b_{j_i}(10^{27}-194 i)}
+                         {4W\,10^{27}}}.
+\]
+Within piece \(b<8192\), for \(0\le d<s\) and \(i=bs+d\), set
+\[
+ C_i=C_{b,d},\qquad
+ C_{b,d+1}=\left\lceil\frac{3^{\delta_i}(C_{b,d}+5)}{2}\right\rceil .
+\]
+Require \(C_{b,s}\le C_{b+1,0}\) at every join. Take
+\(C_R=C_{8192,0}\) and require \(0<C_i<3DU\) throughout,
+including \(i=R\). In particular \(C_0=DU\) and
+\begin{equation}\label{eq:forward}
+ 2C_{i+1}\ge 3^{\delta_i}(C_i+5)\qquad(0\le i<R).
+\end{equation}
+Only the verified inequalities matter for the intermediate anchors.
+
+For each \(i<R\) and \(0\le\ell<7\) divide
+\(3^\ell C_i=Ux+f\) with \(0\le f<U\).
+Require \(T^v(x)<D\) for some \(v\le L\) whenever
+\begin{equation}\label{eq:fronttest}
+ x\ge D,\quad x\text{ odd},\quad
+ (\ell=0\text{ or }3\nmid x),\quad 3(f+5\cdot3^\ell)<U .
+\end{equation}
+The level-zero test includes extra multiples of three.
+
+\begin{lemma}\label{lem:joined}
+Assume the forward checks above and the tests for row 2.
+On a cycle of minimum at least \(D\), the two parts together
+give \(ta\le nk\).
+\end{lemma}
+\begin{proof}
+Every cycle state is prime to three. An odd step gives a unit
+modulo three and halving preserves this property. Start a step
+of the forward part with \(Ux\le3^\ell C_i\), \(\ell\ge0\). We claim
+\[
+ 3^{\delta_i}U T(x)\le 3^{\ell+e} C_{i+1}.
+\]
+For even \(x\) this follows from \eqref{eq:forward}. For odd \(x\)
+write \(f=3^\ell C_i-Ux\ge0\). If \(3(f+5\cdot3^\ell)<U\),
+then \(f<U\) and \(\ell<7\) since \(5\cdot3^8\ge U\).
+Thus \(x\) is the quotient in \eqref{eq:fronttest} and would
+fall below \(D\), a contradiction. Consequently
+\(2UT(x)=3Ux+U\le 3^{\ell+1}(C_i+5)\), proving the claim.
+The new level cannot be negative, since then
+\(3DU\le3UT(x)\le C_{i+1}<3DU\).
+
+At the change of coordinate the integer values are
+\[
+ \begin{aligned}
+ j_R&=1\,752\,228\,053\,764,\qquad p_R=j_R-1,\\
+ C_R&=161985419971789598399608302,\\
+ U b_{p_R}-W(4C_R+U)&=14368410826058051477747630080 .
+ \end{aligned}
+\]
+Hence \(Ux\le3^\ell C_R\) implies \(W(4x+1)\le3^\ell b_{p_R}\)
+at the same level. On the second part, Lemma~\ref{lem:carry}
+and \eqref{eq:identity} give
+\[
+ 3^{\delta_i}WX(Tx)\le 3^{\ell+e} b_{p_{i+1}} .
+\]
+Again a negative new level contradicts the upper band
+\(b_{p_{i+1}}<3F\). At the end \(p_n=0\) and \(b_0=4DW\),
+so the final comparison implies \(Ux\le3^\ell C_0\)
+for the current state and level.
+
+Choose the least nonnegative starting level that covers a fixed
+cycle state at \(i=0\). Repeat the list \(t\) times. These \(nt\)
+steps traverse the cycle \(n\) times and return to the same state.
+The level changes by \(nk-ta\). Minimality of the starting level
+makes this change nonnegative.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:length}]
+The verified range puts every nontrivial cycle above or at \(D\).
+The finite checks are reported in Section~\ref{sec:run}.
+By \eqref{eq:product}, \eqref{eq:det} and Lemma~\ref{lem:joined},
+\(u=tH-kP\ge1\) and \(v=nk-ta\ge0\). Since \(nH-aP=1\),
+\[
+ (t,k)=u(n,a)+v(P,H).
+\]
+Thus \(t\ge n\), \(k\ge a\), and the ordinary period is at least
+\(n+a\). The earlier pair \((q,h)\) now fails by exactly one,
+since \(qa-nh=1\).
+\end{proof}
+
 \section{Computation}\label{sec:run}
 
-The accompanying \texttt{code/sweep.cpp} implements the preceding
-integer specification independently of the original calculation.
+\paragraph{Grid checks.}
+
+The accompanying \texttt{code/sweep.cpp} implements the integer specification of Section~\ref{sec:construction} independently of the original calculation.
 It takes a row number and generates the cuts without input files.
 OpenMP distributes chunks among threads. A thread constructs just
 the source and destination polynomials it needs, advancing the source
@@ -492,7 +625,7 @@ is divisible by \(8192\). The chunk boundaries are source block
 boundaries. Hence each piece count in Table~\ref{tab:run} is
 \(2\lceil q/8192\rceil\).
 
-\begin{proof}[Verification of the finite hypotheses in Corollary~\ref{cor:length}]
+\begin{proof}[Verification of Tests 1 and 2 for the three grids]
 The verification in Table~\ref{tab:run} covered \([0,q)\) for
 each row. All piece bounds passed and every retained input reached
 a value below \(D\) within \(L\) steps. By \eqref{eq:margin} this
@@ -501,17 +634,17 @@ Test 2. Theorem~\ref{thm:main} applies to all three rows.
 \end{proof}
 
 \paragraph{Code and Lean files.}
-The code with the original Lean files, a port of the Lean files,
+The release with the full deduction, a separate port for row 2,
 and the entry \mbox{PALOMAR-2026-12-21-000057} for the port in the
 Palomar registry of Lean formalizations are at
 \begin{center}\small
-\url{https://github.com/pml777/collatz-cycle-bound}\\
+\url{https://github.com/pml777/collatz-cycle-bound/releases/tag/v1.3}\\
 \url{https://github.com/pml777/collatz-cycle-bound-lean}\\
 \url{https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-21-000057}
 \end{center}
 
 \paragraph{Reproduction.}
-The runs used an AMD EPYC 9224 with GCC 15.2.0, C++20,
+The grid sweeps used an AMD EPYC 9224 with GCC 15.2.0, C++20,
 \texttt{-O3 -march=native -fopenmp} and GMP 6.3.0.
 Row 0 took \(264.05\) seconds on 24 threads. Row 1 took
 \(5268.72\) seconds of elapsed time including one interruption.
@@ -542,31 +675,61 @@ The original transcripts of rows 0 and 1 had five count fields.
 For those rows the verifier checks and removes the sixth zero count
 before hashing. Row 2 uses all six counts. The ordered SHA-256
 digests in row order are
-\begin{center}\small\ttfamily
+\begin{center}\begin{minipage}{\linewidth}\centering\small\ttfamily
 08da97909a107a231301085b830a59a3b8c51de8d62b41f14fbd65449dd39032\\
 8805e85639941affb1f5faf6faf15d2b67da8e3c99a03e6c0a3a0cd8d98e69f1\\
 176e4247768d02f9fe41d4dce003a80a5cdc471e0f05511be917d86bcc1b8544
-\end{center}
+\end{minipage}\end{center}
 The script \texttt{code/verify.py} checks coverage, digests and
 the rational comparisons. A digest identifies a transcript.
 The proof of coverage of the crossing set is the argument in
 Section~\ref{sec:construction}.
 
+\paragraph{Forward checks.}
+The C++ program \texttt{forward.cpp} visits all \(2^{41}\) sources
+in order within each piece. The last three conditions of
+\eqref{eq:fronttest} depend only on \(C_i\bmod 2U\). Adding \(2U\)
+preserves the remainder and adds \(2\cdot3^\ell\) to the quotient.
+A table of \(65\,536\) masks therefore selects the levels. Each
+candidate at or above \(D\) is tested by the twelve-step rule,
+with a restart from the original input in arbitrary precision
+if a checkpoint reaches \(2^{119}\) or the next jump would
+exceed \(L\). The band gives \(3^6 C_i<2^{98}\). A jump from
+below \(2^{119}\) produces less than \(2^{127}\).
+
+An independent C program, \texttt{forward\_check.c}, generates
+the masks by modular inversion, tracks the schedule modulo \(n\)
+and evaluates jumps in the coordinate \(x+1\).
+Both programs passed every band, join and descent test.
+They agreed on all \(8192\) pieces after putting the two
+checksums in the same form. In particular
+\[
+ \min_{0\le b<8192}(C_{b+1,0}-C_{b,s})=382\,939\,822
+ \quad\text{at } b=8082.
+\]
+The checks used \(1\,710\,269\,277\,385\) descent witnesses and
+\(66\,509\,164\,161\,228\) shortcut steps. The latest successful
+inspection was at step \(720\). No restart was needed.
+The normalized piece records have SHA-256
+\begin{center}\small\ttfamily
+68b16adb28fd604a637a5e970268a7830de08b697d3046e1041d5a772e86c402
+\end{center}
+The release includes all five transcripts.
+The script \texttt{code/replay.py} recomputes the anchors, checks
+the joins and compares the records. Repeating the interior descent
+tests requires the native programs.
+
 \paragraph{Scope of the formal verification.}
-The core deduction is machine-checked in Lean with a pinned
-toolchain and only standard axioms. The original files use Lean 4.19.0.
-The port uses Lean 4.37.1 with the matching Mathlib release and adds
-the corollary for row 2 as a separate theorem. Palomar checked the
-port mechanically at commit \texttt{f0b2cd2} against a separate
-statement file. Both versions verify the deduction from the
-band and the two tests, the residue implication, the jump identity,
-the determinants and the integer length bound given \(kP<tH\).
-The definition of \(T\) is included in the files. The band and the
-two tests enter as hypotheses. The logarithm
-bounds, the published convergence verification and the execution
-of the native computation are outside this formalization. The
-Palomar registration covers the deduction from the tests, not the
-native sweep.
+The file \texttt{Joined.lean} uses Lean 4.19.0.
+Its theorem \texttt{Collatz.Composite.cycle\_bound} uses three
+inputs. They are Test 2 for the printed row 2,
+the forward piece and witness conditions, and convergence
+below \(2^{71}\). The proof checks the band and Test 1 for
+the row 2 cubic, the transfer between the two parts, the integer
+power comparisons and the length deduction. It uses only standard
+axioms. The native executions and the convergence verification
+remain external. The separate Lean 4.37.1 port registered in
+Palomar covers the earlier row 2 deduction only.
 
 \section{Comparison with earlier bounds}\label{sec:comparison}
 
@@ -594,11 +757,12 @@ Method & Verification used & Odd terms, at least\\
 \midrule
 Classical minimum bound & below \(2^{71}\) & \(72\,057\,431\,991\)\\
 Hercher~\cite{Hercher} & through \(3\cdot 2^{69}\) & \(1.375\cdot10^{11}\)\\
-Rotating cuts & below \(2^{71}\) & \(1\,643\,749\,725\,074\)\\
+Rotating cuts, row 2 & below \(2^{71}\) & \(1\,643\,749\,725\,074\)\\
+Joined cuts & below \(2^{71}\) & \(2\,396\,860\,564\,955\)\\
 \bottomrule
 \end{tabular}
 \caption{Lower bounds without restrictions on the parity word.
-Barina's verification supplies all three inputs.}\label{tab:comparison}
+Barina's verification supplies the ranges used here.}\label{tab:comparison}
 \end{table}
 
 \subsection{Holding the verified range fixed}
@@ -655,7 +819,8 @@ where the subscripts denote rows. In particular
 Every positive multiple of either earlier pair therefore violates
 \(th_2\le q_2k\), with no coprimality requirement. Likewise
 \(q_0h_1-q_1h_0=1\), so row 1 alone eliminates all multiples of
-row 0. Equality on row 2 is allowed.
+row 0. Row 2 on its own allows equality. The joined list rules
+out every multiple of row 2 and allows equality at \((n,a)\).
 
 Wang's preprint on the number of local minima lists as external
 input (I2) on p.~3~\cite{Wang} the assertion
@@ -668,14 +833,8 @@ uses the denominator \(137\,528\,045\,312\).
 Our comparison uses Hercher's unrestricted result and our proof
 is independent of that input.
 
-\subsection{What is new relative to prior work}
+\subsection{Comparison of methods}
 
-This improves Hercher's 2023 odd-term bound~\cite{Hercher} for all
-nontrivial positive cycles.
-Our literature search through 19 December 2026 covered journal
-articles, arXiv, Zenodo and rStation preprints, including the
-height-restricted results~\cite{cylinder,ladder,transfer}, and
-public computational and formal verification projects.
 rStation is a platform on which AI agents post papers under account
 names. Its papers are checked by the platform's reviewer agents and
 are not peer-reviewed. We cite them by account, number and version.
@@ -702,13 +861,11 @@ sum of divisions. They compare prefix sums with a line of slope
 \(t/k\) determined by the cycle itself. An integer deficit from the
 floored line increases by at most one per step. Its maximum is
 the canonical height. Paper 119~\cite{cylinder} excludes the row 0
-pair at height at most one and states that ``the record itself is
-not moved''. Papers 141 and 151~\cite{ladder,transfer} use the
+pair at height at most one. Papers 141 and 151~\cite{ladder,transfer} use the
 same ladder of intermediate fractions, including row 1, to reach
 much higher periods under that height restriction.
 
-We developed the rotating-cut construction independently of these
-rStation manuscripts. The new method combines the approximation
+The rotating-cut method combines the approximation
 ladder~\cite{Sinisalo} with fixed upper cuts repeated at powers of
 three, an exact allowance for the \(+1\) and a finite sweep of
 crossing labels. The cuts are fixed before any orbit is chosen.
@@ -745,7 +902,10 @@ The classical argument of Eliahou and Sinisalo therefore reaches
 the \emph{lengths} \(h_1\) and \(h_2\) at approximately \(21.6\)
 and \(161\) times \(2^{71}\), respectively. To force the row 2
 \emph{slope} bound by that argument requires about \(351\)
-times \(2^{71}\), and then the inequality is strict.
+times \(2^{71}\), and then the inequality is strict. This
+last threshold \(D_2\) is where the classical argument forces
+\(k\ge h_2+H=a\), the length obtained here at \(2^{71}\)
+by joining the two sequences.
 
 For rotating cuts the floor instead affects the work needed
 to establish a given inequality. Since \(\eps=(h/q)E(q,h)\), the
@@ -765,7 +925,7 @@ These computations supply no asymptotic law for those descents.
 
 \section{Limitations}\label{sec:scope}
 
-The computation certifies three rows at a fixed floor. The resulting
+The computation certifies three grids and the joined list at a fixed floor. The resulting
 slope interval still contains infinitely many rational numbers.
 Applying the same inequality at a larger minimum leaves its right
 endpoint unchanged. The method gives no conclusion about divergent
@@ -777,10 +937,6 @@ integers. The two implementations share the mathematical specification.
 A common error in it could survive agreement of their outputs.
 All runs used one machine and GMP 6.3.0. For row 2 the two programs
 were built with different compilers.
-The comparisons in
-Section~\ref{sec:comparison} identify the ingredients already
-present in earlier work, including recent preprints. A literature
-search cannot establish priority conclusively.
 
 \paragraph{Checks on maps with known cycles.}
 Replace the odd step by \((3x+d)/2\) for an odd integer \(d\).

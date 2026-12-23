@@ -2,7 +2,7 @@ Title
 A rotating-cut method and a new lower bound for the length of Collatz cycles
 
 Abstract
-Every nontrivial positive Collatz cycle has at least $1\,643\,749\,725\,074$ odd terms and $2\,605\,281\,674\,813$ shortcut steps, improving Hercher's 2023 bound of $1.375\cdot10^{11}$ odd terms by a factor of $11.95$. Our new method bounds the ratio of steps to odd terms at any verified floor using two finite tests on rotating cuts for $4x+1$ and the integers that cross them. With verification to $2^{71}$, this improvement for all cycles since 2023 attains a length bound that the classical argument reaches only at about $3.81\cdot10^{23}$, or $161$ times that floor. We provide open code and a Lean proof of the deduction from the tests. For each grid, two independent implementations agree on every record and the ordered digest.
+Every nontrivial positive Collatz cycle has at least $2\,396\,860\,564\,955$ odd terms and $3\,798\,934\,114\,911$ shortcut steps. We join two sequences of rotating upper cuts. One uses part of a previously checked grid for $4x+1$. The other advances a cut for $x$ by an integer recurrence and tests the few possible crossings at each position. The combined bound is $1.458$ times the earlier odd-term bound of $1\,643\,749\,725\,074$ at the same verified floor $2^{71}$. We give the finite tests, code, transcripts and a Lean proof of the deduction from the tests and the convergence verification below the floor.
 
 Primary category
 math.NT
@@ -11,4 +11,4 @@ Cross-list
 math.DS
 
 Comments
-13 pages, 3 tables. Code and Lean files at https://github.com/pml777/collatz-cycle-bound; Lean proof registered in Palomar as PALOMAR-2026-12-21-000057
+15 pages, 3 tables. Code, transcripts and Lean deduction at https://github.com/pml777/collatz-cycle-bound/releases/tag/v1.3

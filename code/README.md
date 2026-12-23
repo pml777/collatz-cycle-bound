@@ -1,5 +1,90 @@
 # Reproducing the finite tests
 
+## Replay the release
+
+From this directory, with Python 3.9 or later, run
+
+```sh
+python3 -B controls.py
+python3 -B replay.py
+```
+
+The second command checks the three [grid transcripts](certificates/),
+the rational comparisons and the two independent forward calculations.
+It recalculates the piece anchors by integer arithmetic, checks coverage
+and all endpoint inequalities, compares both sets of records and checks
+the normalized digest. The readers also reject 21 deliberately damaged
+inputs or comparisons. A successful replay ends with
+`FULL PIECE AGREEMENT`. These transcripts are summaries. To recompute
+all interior steps and descents, run the native programs below.
+
+## Recompute the forward part of the joined list
+
+Use 64-bit Linux, GCC with 128-bit integer types, OpenMP and GMP including
+its C++ headers. Both programs generate all inputs internally. The first
+uses the row 2 rotation and advances the state directly. The second uses
+the longer period, constructs the selection table by modular inversion
+and evaluates jumps in the coordinate x + 1.
+
+```sh
+set -e
+g++ -std=c++20 -O3 -march=native -Wall -Wextra -fopenmp forward.cpp -lgmpxx -lgmp -o forward
+gcc -std=c17 -O3 -march=native -Wall -Wextra -fopenmp forward_check.c -lgmp -o forward_check
+./forward 0 8192 268435456 8 > first.txt
+./forward_check 0 8192 6 > second.txt
+python3 -B replay.py --first first.txt --second second.txt
+```
+
+The initial two arguments specify a half-open range of piece numbers.
+The C++ program also takes the piece length, which must be 268435456
+for complete records. The last argument is the thread count, 1 to 8
+for C++ and 1 to 6 for C. Batches can be split and supplied as multiple
+files after each option. Use only logs from successful runs. The following
+shorter check covers one complete piece.
+
+```sh
+set -e
+./forward 0 1 268435456 1 > start.txt
+./forward_check 0 1 1 > start_check.txt
+python3 -B replay.py --prefix --first start.txt --second start_check.txt
+```
+
+This reports `PREFIX ONLY`. Omit `--prefix` to require the whole range
+and the published digest. The stored batches preserve the summary
+records and run times. The C header and trailer use the public program
+label `check`.
+
+### Forward record format
+
+A C++ line beginning with `S` gives the piece number, its two position
+bounds, the initial anchor, final recurrence value and next anchor
+(the three wide integers have hexadecimal high and low halves).
+Next come seven witness counts for levels 0 through 6, total shortcut
+steps, latest successful inspection, fallback count and the hexadecimal
+sum of inputs plus witness lengths modulo 2^64. A C line beginning with
+`piece` gives the number, three decimal endpoint values, total steps,
+latest inspection, fallbacks, hexadecimal sum of inputs alone, then the
+seven counts.
+
+For the common digest, sort by piece number. Each line contains its
+decimal number, one space and the Python tuple
+`(slack, counts, steps, latest, fallbacks, input_sum)` with a final LF.
+The slack is the next anchor minus the final recurrence value. The counts
+form a nested tuple. All fields are decimal. The C++ sum is reduced by the
+step total modulo 2^64 before comparison. The normalized SHA-256 is
+`68b16adb28fd604a637a5e970268a7830de08b697d3046e1041d5a772e86c402`.
+
+| Quantity | Value |
+|---|---:|
+| Positions in 8,192 pieces | 2,199,023,255,552 |
+| Least slack, at piece 8,082 | 382,939,822 |
+| Descent witnesses | 1,710,269,277,385 |
+| Shortcut steps | 66,509,164,161,228 |
+| Latest successful inspection | 720 |
+| Arbitrary-precision restarts | 0 |
+
+## Recompute the three grids
+
 Run these commands from this directory on a 64-bit Linux system with
 GCC supporting C++20, unsigned and signed 128-bit integers, OpenMP,
 GMP with C++ headers, and Python 3.9 or newer. The verifier uses only
