@@ -1,65 +1,70 @@
 # A rotating-cut method and a new lower bound for the length of Collatz cycles
 
-P. Levchenko · Version 1.3 · 23 December 2026
+P. Levchenko · Version 1.4 · 24 December 2026
 
-[Paper (PDF)](paper/grid_bound.pdf) · [Lean theorem](lean/Joined.lean) · [Code and replay instructions](code/README.md) · [Paper DOI (all versions)](https://doi.org/10.5281/zenodo.25468477) · [Software DOI (all versions)](https://doi.org/10.5281/zenodo.25451873)
+[Paper](paper/grid_bound.pdf) · [Lean deduction](lean/Shifted.lean) · [Reproduction](code/README.md) · [Paper DOI](https://doi.org/10.5281/zenodo.25468477) · [Software DOI](https://doi.org/10.5281/zenodo.25451873)
 
-Every nontrivial positive Collatz cycle has at least **2,396,860,564,955
-odd terms** and **3,798,934,114,911 shortcut steps**. Counting the
-halving after an odd step separately gives at least 6,195,794,679,866 steps.
+Every nontrivial positive Collatz cycle has at least **11,571,718,688,839 odd terms** and **18,340,740,190,704 shortcut steps**.
+Counting the halving after an odd step separately gives at least **29,912,458,879,543 ordinary steps**.
 
-The odd-term bound is 1.458 times the earlier 1,643,749,725,074 at the
-same verified floor, using [Barina's convergence verification below
-2^71](https://doi.org/10.1007/s11227-025-07337-0). Section 5 joins
-part of the grid of row 2 to a forward sequence of 2^41 comparisons.
-The bound allows equality and leaves the existence of longer cycles open.
+This raises the [version 1.3](https://github.com/pml777/collatz-cycle-bound/releases/tag/v1.3)
+odd-term bound of 2,396,860,564,955 by a factor of 4.828 at the same
+verified floor of 2⁷¹. The argument uses
+[Barina's convergence verification](https://doi.org/10.1007/s11227-025-07337-0).
+The bound allows equality. It leaves the existence of longer cycles open.
 
-## Check the files and replay the recorded computations
+## Choosing the stopping time
 
-From the repository root, with Python 3.9 or later and GNU Coreutils, run
+The new grid compares upper bounds on `x − 2` at a succession of positions.
+An odd step adds three in the doubled shifted coordinate. A halving subtracts two.
+We use [S. R. Bonam's variable stopping rule, v1.1.0](https://doi.org/10.5281/zenodo.25577054)
+to choose a prefix on which the net correction fits the available margin.
+At high levels a prefix of at most 91 steps suffices. At lower levels only
+one integer at an address can require a descent witness. Sections 6 and 7
+of the paper give the proof and computation.
+
+## Check the records
+
+From the repository root with Python 3.9 or later and GNU Coreutils, run
 
 ```sh
 sha256sum -c SHA256SUMS
+python3 -B code/shifted/replay.py
 python3 -B code/controls.py
 python3 -B code/replay.py
 ```
 
-The [transcripts](code/certificates/) cover all three grids and both
-implementations of the forward calculation. The replay verifies coverage,
-the joins, record agreement and the published digests. The [native
-programs](code/README.md) repeat the interior descent tests.
+The [row 8 replay](code/shifted/replay.py) checks the ordered transcript,
+the arithmetic, the five independently recomputed sample records and the
+digest. The [native programs](code/README.md) repeat the actual orbit
+tests. The last two commands check the earlier calculations.
 
-## Check the deduction in Lean
+## Check the proof
 
-With Elan installed, run the following in a fresh checkout.
+In a fresh checkout with Elan installed, run
 
 ```sh
 cd lean
 lake exe cache get Mathlib.Logic.Function.Iterate Mathlib.Data.Nat.Find Mathlib.Data.Nat.Log Mathlib.Data.Nat.ModEq Mathlib.Tactic.Ring Mathlib.Tactic.Linarith Mathlib.Tactic.LinearCombination Mathlib.Tactic.NormNum Mathlib.Tactic.Positivity
 lake build
-lake env lean -DwarningAsError=true Joined.lean
+lake env lean -DwarningAsError=true Shifted.lean
 ```
 
-Lean 4.19.0 and the dependency revisions are pinned. The optional cache
-command fetches precompiled dependencies. The theorem
-`Collatz.Composite.cycle_bound` in [Joined.lean](lean/Joined.lean)
-deduces the three lengths for a positive return from a starting value
-greater than 2. The proof uses three external inputs.
+Lean 4.19.0 and the dependency revisions are pinned. The cache command is
+optional. The theorem `Collatz.Composite.RowEight.bound` in
+[Shifted.lean](lean/Shifted.lean) proves all three counts for a positive
+return of a starting value greater than two from two external hypotheses.
 
-* [Test2](lean/Joined/Polynomial.lean) says that the integer crossings
-  on the printed row 2 fall below the floor within 65,536 steps.
-* [ArcTest](lean/Joined.lean) requires the [forward pieces](lean/Joined/Forward.lean)
-  with their bounds, recurrences, joins and descent witnesses.
-* [Below](lean/Joined/Orbit.lean) states that every positive integer
-  below 2^71 reaches 1.
+* [Below](lean/Joined/Orbit.lean) states that every positive integer below 2⁷¹ reaches 1.
+* [Sweep](lean/Shifted.lean) states that every required odd input, coprime to three, remaining above the floor for 65,536 steps satisfies the 16-step test at its source address.
 
-Lean checks the row 2 cubic band and high-level inequality, the combined
-schedule, the power comparisons and the length deduction. Native program
-execution and the published convergence verification remain outside Lean.
+Lean checks the printed cubic, the growth estimates, the 91-step stopping
+rule, the motion of the index and the length deduction. The native
+execution and the published convergence verification remain external.
 The final axiom report lists `propext`, `Classical.choice` and `Quot.sound`.
 
-The earlier [single-grid files](lean/FibreBarrierRow.lean) remain available.
-The [Lean 4.37.1 port](https://github.com/pml777/collatz-cycle-bound-lean)
+[Joined.lean](lean/Joined.lean) and [FibreBarrierRow.lean](lean/FibreBarrierRow.lean)
+retain the earlier results. The [Lean 4.37.1 port](https://github.com/pml777/collatz-cycle-bound-lean)
 and [Palomar entry](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-21-000057)
 cover the earlier row 2 deduction only.
 
@@ -67,8 +72,6 @@ cover the earlier row 2 deduction only.
 
 With Python 3 and TeX Live 2025, run `python3 paper/build.py` from the
 repository root. This produces the [PDF](paper/grid_bound.pdf) and
-[two-file source archive](arxiv/grid_bound.tar.gz) with the manuscript
-and prepared bibliography. The accompanying [metadata](arxiv/metadata.txt)
-describes this release.
-
-The [license](LICENSE) is MIT for the software and CC BY 4.0 for the paper.
+[two-file source archive](arxiv/grid_bound.tar.gz) with the manuscript and
+prepared bibliography. The [metadata](arxiv/metadata.txt) describes this
+edition. The [license](LICENSE) is MIT for the software and CC BY 4.0 for the paper.

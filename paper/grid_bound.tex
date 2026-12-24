@@ -23,7 +23,7 @@
   #1\end{minipage}}\par\endgroup\medskip}
 \title{\papertitle}
 \author{\paperauthor}
-\date{23 December 2026}
+\date{24 December 2026}
 \setlength{\emergencystretch}{1em}
 \raggedbottom
 
@@ -32,16 +32,15 @@
 
 \begin{abstract}
 Every nontrivial positive Collatz cycle has at least
-\(2\,396\,860\,564\,955\) odd terms and \(3\,798\,934\,114\,911\)
-shortcut steps. We join two sequences of rotating upper cuts.
-One uses part of a previously checked grid for \(4x+1\).
-The other advances a cut for \(x\) by an integer recurrence
-and tests the few possible crossings at each position.
-The combined bound is \(1.458\) times the earlier odd-term bound
-of \(1\,643\,749\,725\,074\) at the same verified floor \(2^{71}\).
-We give the finite tests, code, transcripts and a Lean proof
-of the deduction from the tests and the convergence verification
-below the floor.
+\(11\,571\,718\,688\,839\) odd terms and \(18\,340\,740\,190\,704\)
+shortcut steps. We extend the rotating-cut method by applying
+S. R. Bonam's variable stopping rule to the shifted coordinate \(x-2\).
+A prefix of at most 91 steps suffices at all high levels.
+At each lower address only one integer can require a descent check.
+The odd-term bound is \(4.828\) times the version 1.3 bound of
+\(2\,396\,860\,564\,955\) at the same verified floor \(2^{71}\).
+We give the finite tests and a Lean proof of the deduction from
+the finite verification and convergence below the floor.
 \end{abstract}
 
 \section{A bound for all cycles}\label{sec:statement}
@@ -52,7 +51,7 @@ On the positive integers let \(T(x)=x/2\) for even \(x\) and
 least period \(t\) has \(k=c_t\) odd terms. The cycle through \(1,2\)
 is trivial.
 
-At a floor \(D\) choose a row \((q,h,K)\). Each level has
+For the one-step argument, at a floor \(D\) choose a row \((q,h,K)\). Each level has
 \(q\) upper cuts for \(4x+1\), rotated back by \(h\) positions
 per step, with \(0<h<q\). Test 1 handles all levels
 \(\ell\ge K\) at once. Test 2 checks crossings at the lower levels
@@ -77,19 +76,19 @@ Assume the convergence verification below \(2^{71}\) reported
 by Barina~\cite[Section 6]{Barina}. Every nontrivial positive
 Collatz cycle satisfies
 \[
- \log_2 3 < \frac{t}{k}\le\frac{3798934114911}{2396860564955},
- \qquad k\ge 2\,396\,860\,564\,955.
+ \log_2 3 < \frac{t}{k}\le\frac{18340740190704}{11571718688839},
+ \qquad k\ge 11\,571\,718\,688\,839.
 \]
-It has at least \(3\,798\,934\,114\,911\) shortcut steps and at least
-\(6\,195\,794\,679\,866\) steps counting \(3x+1\) and its following
+It has at least \(18\,340\,740\,190\,704\) shortcut steps and at least
+\(29\,912\,458\,879\,543\) steps counting \(3x+1\) and its following
 halving separately.
 \end{corollary}}
 
-Section~\ref{sec:joined} derives the corollary by joining part of
-the grid of row 2 to a sequence of \(2^{41}\) further comparisons.
-The odd-term bound is about \(17.43\) times Hercher's 2023
-bound~\cite{Hercher} for unrestricted cycles
-(Section~\ref{sec:comparison}).
+We first give the one-step method, then its extension by joining
+two lists of cuts in Section~\ref{sec:joined}. The corollary
+uses a new grid and a choice of stopping time in
+Section~\ref{sec:shift}. This is a separate application of
+the determinant argument in Section~\ref{sec:length}.
 
 \section{A finite criterion for the step inequality}\label{sec:law}
 
@@ -565,7 +564,7 @@ The level changes by \(nk-ta\). Minimality of the starting level
 makes this change nonnegative.
 \end{proof}
 
-\begin{proof}[Proof of Corollary~\ref{cor:length}]
+\begin{proof}[Length bound from the joined list]
 The verified range puts every nontrivial cycle above or at \(D\).
 The finite checks are reported in Section~\ref{sec:run}.
 By \eqref{eq:product}, \eqref{eq:det} and Lemma~\ref{lem:joined},
@@ -577,6 +576,170 @@ Thus \(t\ge n\), \(k\ge a\), and the ordinary period is at least
 \(n+a\). The earlier pair \((q,h)\) now fails by exactly one,
 since \(qa-nh=1\).
 \end{proof}
+
+\section{A shifted cut with a variable stopping time}\label{sec:shift}
+
+The previous tests compare adjacent positions. A comparison may
+also span several steps, as long as it ends on the same rotating
+grid. Bonam~\cite[Section 2]{Bonam} made this choice for the
+coordinate \(x\), using at most six steps. There is then no additive
+error on an even step. In his stopping table the smallest ratio of
+the available linear gain to the additive numerator is \(27/5\),
+attained on two odd steps followed by an even one. We use his idea
+of choosing a stopping time at the source. Our coordinate is
+\(Y=x-2\). The extra cost of an odd step can now be offset by the
+negative correction at an even step.
+
+\subsection{The prefix inequality}
+
+Write \(c_s\) for the number of odd steps among the next \(s\)
+and \(2^s T^s(x)=3^{c_s}x+E_s\), where \(E_0=0\).
+An even step leaves \(E_s\) unchanged and an odd step replaces it
+by \(3E_s+2^s\). In the shifted coordinate the identity becomes
+\begin{equation}\label{eq:shift}
+ 2^s(T^s(x)-2)=3^{c_s}(x-2)+C_s,\qquad
+ C_s=E_s+2(3^{c_s}-2^s).
+\end{equation}
+For instance, on an odd step \(2Y'=3Y+3\), while on an even step
+\(2Y'=Y-2\).
+
+\begin{lemma}\label{lem:stop}
+Every parity sequence admits a prefix \(1\le s\le91\) for which
+\[
+ 129 C_s\le 20s\,3^{c_s}.
+\]
+\end{lemma}
+\begin{proof}
+The following finite recursion is an integer certificate. Start
+with the single pair \((0,0)\), representing \((c_0,E_0)\).
+From every pair \((c,e)\) at time \(i\) emit
+\((c,e)\) and \((c+1,3e+2^i)\). At time \(s=i+1\)
+discard \((j,b)\) when
+\[
+ 129\bigl(b+2(3^j-2^s)\bigr)\le20s\,3^j .
+\]
+Among the remaining pairs of each odd count keep just the largest
+second entry. Both updates increase in that entry and a larger
+entry makes the inequality harder, so this deletion preserves
+existence of a failing continuation. The list is nonempty at 90
+and empty at 91. The short calculation is in
+\texttt{arithmetic.py} and the proof is checked in
+\texttt{Shifted/Stops.lean}.
+\end{proof}
+
+\subsection{Grid data and available margin}
+
+In this section and the row 8 computation use
+\[
+\begin{aligned}
+ q&=18\,340\,740\,190\,704,& h&=11\,571\,718\,688\,839,\\
+ P&=9\,767\,196\,315\,401,& H&=6\,162\,414\,764\,360,\\
+ K&=11,& U&=2^{54}.
+\end{aligned}
+\]
+As before, \(D=2^{71}\), \(L=65\,536\), \(F=UD=2^{125}\).
+Use exactly the construction of \eqref{eq:cubic} with the new \(q\)
+and seed
+\begin{center}\small\ttfamily
+1766847064778490163910450044275982397557511151937206175850598025870558188
+\end{center}
+For \(0\le j<q\), set \(a=[j<h]\), \(r=j-h+qa\).
+With \(m=20\,000\,000\,000\), the two needed inequalities are
+\begin{equation}\label{eq:grow8}
+ F\le b_j\le 3(F-1),\qquad 2b_r\ge3^a(1+m/F)b_j .
+\end{equation}
+
+Here are rational checks of the rounding allowance. Put
+\(\rho=3^{1/q}\) and \(\eps=\log2-(h/q)\log3\).
+Equation~\eqref{eq:logs} gives
+\(p_0\le 2^{240}\rho<p_0+1\) by comparing the logs at the two
+rational endpoints. It also gives \(F\eps>26\,000\,000\,000\).
+Let \(w=u/(q-u)\) for the upper bound \(u\) on \(\log3\) in
+\eqref{eq:logs}, so \(\rho-1\le w\). In the computation of the
+starting power of a block, each seed or multiplication loses at
+most \(1/C\) in relative terms. The expanded product has at most
+\(q\) leaves and fewer than \(q\) multiplications, with the initial
+multiplication by one exact. Its value before rounding is at most
+three. Thus use
+\[
+ \eta_0=(6q+1)/C,\qquad \eta_{i+1}=w\eta_i+4/C
+\]
+for the absolute errors in the four values \(M/C\).
+The second formula accounts for an error of at most \(3/C\)
+from the seed and \(1/C\) from division. All rounding is downwards.
+For \(v=8191\), the binomial expansion and a geometric tail give
+\[
+ 0\le F\rho^j-b_j\le
+ \sum_{i=0}^3\binom vi\min(1+F\eta_i,3Fw^i)
+ +\frac{3F(vw)^4}{24(1-vw)}<3\cdot10^9 .
+\]
+The right inequality is a rational calculation.
+The band follows from \(b_0=F\), \(F\log3/q>3\cdot10^9\)
+and \(D(1-3^{-1/q})>2\).
+Also \(2F\rho^r/3^a=F\rho^j\exp(\eps)\).
+The error at the destination costs at most \(6\cdot10^9\),
+which proves \eqref{eq:grow8}.
+
+\subsection{One possible integer at a low address}
+
+Write \(z=j+q\ell\), \(G(z)=3^\ell b_j\).
+An integer is covered at this address when \(U(x-2)\le G(z)\).
+At a low address \(0\le z<11q\) form just
+\begin{equation}\label{eq:label8}
+ x_*=\floor{G(z)/U}+2 .
+\end{equation}
+For odd \(x_*\) not divisible by three, require one of the following.
+\begin{enumerate}
+\item Some \(1\le s\le16\) satisfies
+\(2^s U(T^s(x_*)-2)\le 3^{c_s}G(z)\).
+\item Some \(0\le i\le L\) satisfies \(T^i(x_*)<D\).
+\end{enumerate}
+Call this finite requirement \(\mathcal S\). It has no reference to
+a hypothetical cycle.
+
+\begin{lemma}\label{lem:shift}
+If \(\mathcal S\) holds then every positive cycle with minimum at
+least \(D\) satisfies \(th\le qk\) for row 8.
+\end{lemma}
+\begin{proof}
+No label on the cycle is divisible by three. An odd step gives a
+unit modulo three, and halvings preserve units. The label \(D\)
+would halve below the floor and \(D+1\) is a multiple of three.
+Thus \(Y\ge D\). Choose any covering address, which exists by
+increasing \(\ell\).
+
+For \(s\) steps let \(j'=j-sh+qB\in[0,q)\).
+The proposed new level is \(\ell+c_s-B\).
+Iteration of \eqref{eq:grow8} and Bernoulli's inequality give
+\[
+ 2^s 3^{\ell+c_s-B}b_{j'}\ge
+ 3^{c_s}\bigl(G(z)+s3^\ell m\bigr).
+\]
+At a high address use Lemma~\ref{lem:stop} and
+\(129\cdot3^{11}m\ge20U\). By \eqref{eq:shift}, the right side
+covers \(2^s U(T^s(x)-2)\). At a low address an even input passes
+in one step. For an odd \(x<x_*\) the initial slack is at least
+\(U\), which pays the odd correction \(3U\) after multiplication
+by three. For \(x=x_*\) apply \(\mathcal S\). A drop below \(D\)
+is impossible on the cycle, so an admissible prefix exists there too.
+
+If the proposed level is negative, the new value of \(U Y\) is at
+most \(b_{j'}/3<F\), a contradiction. Each move therefore ends at
+a nonnegative address \(z+qc_s-sh\). Concatenating the moves for a
+total of \(n\) steps gives \(nh\le z+qc_n\) with the original \(z\).
+The times \(n\) tend to infinity and \(c_n/n\to k/t\). This proves
+the lemma.
+\end{proof}
+
+\begin{proof}[Deduction of Corollary~\ref{cor:length} given \(\mathcal S\)]
+The verified range puts every nontrivial cycle above the floor.
+For the new neighbours \(qH-hP=1\) and \(P\log2<H\log3\)
+by \eqref{eq:logs}. The product identity \eqref{eq:product}
+and Lemma~\ref{lem:shift} give \(tH-kP\ge1\) and \(qk-th\ge0\).
+As in Section~\ref{sec:length}, this yields \(t\ge q\),
+\(k\ge h\) and \(t+k\ge q+h\).
+\end{proof}
+
 
 \section{Computation}\label{sec:run}
 
@@ -638,7 +801,7 @@ The release with the full deduction, a separate port for row 2,
 and the entry \mbox{PALOMAR-2026-12-21-000057} for the port in the
 Palomar registry of Lean formalizations are at
 \begin{center}\small
-\url{https://github.com/pml777/collatz-cycle-bound/releases/tag/v1.3}\\
+\url{https://github.com/pml777/collatz-cycle-bound/releases/tag/v1.4}\\
 \url{https://github.com/pml777/collatz-cycle-bound-lean}\\
 \url{https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-21-000057}
 \end{center}
@@ -714,12 +877,12 @@ The normalized piece records have SHA-256
 \begin{center}\small\ttfamily
 68b16adb28fd604a637a5e970268a7830de08b697d3046e1041d5a772e86c402
 \end{center}
-The release includes all five transcripts.
+The earlier calculations have five transcripts in the release.
 The script \texttt{code/replay.py} recomputes the anchors, checks
 the joins and compares the records. Repeating the interior descent
 tests requires the native programs.
 
-\paragraph{Scope of the formal verification.}
+\paragraph{Formal verification of the joined list.}
 The file \texttt{Joined.lean} uses Lean 4.19.0.
 Its theorem \texttt{Collatz.Composite.cycle\_bound} uses three
 inputs. They are Test 2 for the printed row 2,
@@ -730,6 +893,122 @@ power comparisons and the length deduction. It uses only standard
 axioms. The native executions and the convergence verification
 remain external. The separate Lean 4.37.1 port registered in
 Palomar covers the earlier row 2 deduction only.
+
+\subsection{Finite verification of the shifted grid}\label{sec:shifted-run}
+
+The row 8 test visits \(q\) positions on each of eleven levels,
+a total of \(201\,748\,142\,097\,744\) addresses.
+The program \texttt{code/shifted/scan.cpp} generates the source
+polynomials by \eqref{eq:cubic}. Put
+\(G=3^\ell b_j=UN+f\), \(0\le f<U\), so that the tested input is
+\(x=N+2\). The first alternative in \(\mathcal S\) is equivalent to
+\(UC_s\le 3^{c_s}f\) for some \(s\le16\), by \eqref{eq:shift}.
+The first \(s\) parity bits depend only on \(x\bmod 2^s\).
+For each residue modulo \(2^{16}\) store
+\[
+ b(x)=\max\left(0,\min\left(U,\min_{1\le s\le16}
+       \left\lceil UC_s/3^{c_s}\right\rceil\right)\right).
+\]
+The remaining descent requests have \(f<b(x)\). The comparison
+is strict, including at a zero correction.
+
+\paragraph{Screening several levels together.}
+For a base level \(v\) equal to 0, 4 or 8, take
+\(R=3^v b_j\bmod(256U)\) and \(I=\floor{81R/U}\).
+For offset \(0\le i\le4\) with \(v+i<11\), let \(d=3^{4-i}\).
+Write \(81R/U=I+\alpha\), \(0\le\alpha<1\).
+At level \(v+i\), the quotient modulo 256 is \(\floor{I/d}\),
+and the fractional part is
+\(((I\bmod d)+\alpha)/d\). For \(i>0\) the omitted multiple of
+\(256\cdot3^i\) also preserves the residue modulo three.
+The table therefore rejects even inputs, multiples of three for
+\(i>0\), and inputs for which the lower fractional endpoint already
+permits a stop within eight steps. Each rejection is valid on its
+whole interval. Offset zero is used only at the first base level.
+The retained levels undergo the exact 16-step test and the remaining
+unit check.
+
+The quotient itself is always reconstructed as
+\[
+ N=3^\ell\floor{b_j/U}+
+   \floor{3^\ell(b_j\bmod U)/U}.
+\]
+The product in the second term may require 70 bits.
+Both products use unsigned 128-bit arithmetic.
+Truncation for a table index preserves only the digits needed by
+that table. No truncated quotient is used as a starting integer.
+
+\paragraph{Descent witnesses.}
+At \(y<2^{120}\), when at least twelve steps remain, put
+\(y=4096a+r\) with \(0\le r<4096\) and use
+\(T^{12}(y)=3^{c_{12}(r)}a+T^{12}(r)\).
+The multiplier is at most \(531441\), and the remainder is below
+\(2^{20}\), so the output is below \(2^{128}\). At a larger value,
+or with fewer steps available, use single steps and arbitrary
+precision. Only an observed value below \(D\) counts as a witness.
+A jump may pass an earlier such value.
+
+\paragraph{Record checks.}
+The transcript partitions \([0,q)\) into \(68\,325\) consecutive
+chunks of at most \(2^{28}\) positions. Each record gives the
+interval, candidate and descent counts, eleven counts by level,
+the number of steps, the latest inspection, the number of paths
+using arbitrary precision and the sums of inputs and endpoints
+modulo \(2^{64}\). The sums are checks on reproduction. The
+descent assertion depends on executing the integer test.
+
+An independent reader builds each starting integer by successive
+multiplication by three with the fractional carry. It evaluates
+the stopping inequalities from iterates and uses two six-step
+jumps per inspection. It agrees on the first and last chunks and
+the chunks at one third and one half of the list. Together these
+cover \(961\,401\,328\) positions. An additional check on chunk 385
+(zero based) exercises the arbitrary-precision path. These five
+checks are samples. The separate transcript replay checks every
+record, the coverage and the digest.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rr@{\qquad}rr}
+\toprule
+Level & Descents & Level & Descents\\
+\midrule
+0 & \(588\,810\,201\,917\) & 6 & \(588\,807\,781\,219\)\\
+1 & \(588\,809\,268\,567\) & 7 & \(588\,808\,848\,562\)\\
+2 & \(588\,808\,553\,895\) & 8 & \(588\,809\,638\,344\)\\
+3 & \(588\,806\,875\,283\) & 9 & \(588\,809\,090\,141\)\\
+4 & \(588\,809\,036\,551\) & 10 & \(588\,808\,250\,143\)\\
+5 & \(588\,808\,461\,998\) &  & \\
+\bottomrule
+\end{tabular}
+\caption{Row 8 descent requests by level after the 16-step test.}
+\label{tab:shift}\end{table}
+
+\begin{proof}[Finite verification of \(\mathcal S\)]
+The complete scan of the printed grid sent \(14\,992\,955\,095\,491\)
+addresses to the exact filter. Every one of the
+\(6\,476\,896\,006\,620\) inputs retained in Table~\ref{tab:shift}
+reached a value below \(D\). The calculation used
+\(507\,162\,658\,326\,582\) shortcut steps. The latest successful inspection
+was at step \(852\), within the limit of \(65\,536\).
+In \(570\) paths the program used arbitrary precision.
+This supplies the finite hypothesis of Corollary~\ref{cor:length}.
+\end{proof}
+The SHA-256 digest of the ordered transcript
+\texttt{code/certificates/row8.txt} is
+\begin{center}\small\ttfamily
+328e08c3cf05302d4442d3e28b1f5a2e64137b40c79fd8d4b351a6d686f6edab
+\end{center}
+
+\paragraph{Formal statement.}
+The file \texttt{lean/Shifted.lean} uses Lean 4.19.0.
+Its theorem \texttt{Collatz.Composite.RowEight.bound} takes two external
+inputs, convergence below \(2^{71}\) and \(\mathcal S\) for the
+printed cubic. Lean checks the rounding estimates, the high-level
+stopping rule, the address argument, the neighbouring fractions
+and all three length conclusions. The native run and the published
+convergence verification are external to this proof.
+
 
 \section{Comparison with earlier bounds}\label{sec:comparison}
 
@@ -759,6 +1038,7 @@ Classical minimum bound & below \(2^{71}\) & \(72\,057\,431\,991\)\\
 Hercher~\cite{Hercher} & through \(3\cdot 2^{69}\) & \(1.375\cdot10^{11}\)\\
 Rotating cuts, row 2 & below \(2^{71}\) & \(1\,643\,749\,725\,074\)\\
 Joined cuts & below \(2^{71}\) & \(2\,396\,860\,564\,955\)\\
+Shifted cuts, row 8 & below \(2^{71}\) & \(11\,571\,718\,688\,839\)\\
 \bottomrule
 \end{tabular}
 \caption{Lower bounds without restrictions on the parity word.
@@ -821,6 +1101,13 @@ Every positive multiple of either earlier pair therefore violates
 \(q_0h_1-q_1h_0=1\), so row 1 alone eliminates all multiples of
 row 0. Row 2 on its own allows equality. The joined list rules
 out every multiple of row 2 and allows equality at \((n,a)\).
+The shifted test moves to the next upper convergent to \(\log_2 3\) after
+\(8\,573\,543\,875\,303/5\,409\,303\,924\,479\).
+Bonam~\cite[Theorem 1.1]{Bonam} obtains \(5\,409\,303\,924\,479\)
+odd terms and \(13\,982\,847\,799\,782\) ordinary steps at that
+convergent. In version 1.1.0 he recomputed all \(15\,970\) chunks
+with the lift product evaluated in 128 bits. We adapt his variable
+stopping rule to \(x-2\). Row 8 has its own finite test.
 
 Wang's preprint on the number of local minima lists as external
 input (I2) on p.~3~\cite{Wang} the assertion
@@ -925,15 +1212,15 @@ These computations supply no asymptotic law for those descents.
 
 \section{Limitations}\label{sec:scope}
 
-The computation certifies three grids and the joined list at a fixed floor. The resulting
+The computations use a fixed floor. The resulting
 slope interval still contains infinitely many rational numbers.
 Applying the same inequality at a larger minimum leaves its right
 endpoint unchanged. The method gives no conclusion about divergent
-orbits. The length bound uses the published convergence verification
+orbits. The row 8 deduction uses the published convergence verification
 and the native integer calculations of Section~\ref{sec:run}.
 It therefore relies on the compiler, arithmetic libraries and
 hardware used for those calculations. The code uses GMP for large
-integers. The two implementations share the mathematical specification.
+integers. The independent implementations share the mathematical specification.
 A common error in it could survive agreement of their outputs.
 All runs used one machine and GMP 6.3.0. For row 2 the two programs
 were built with different compilers.

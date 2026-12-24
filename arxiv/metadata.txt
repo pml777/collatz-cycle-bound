@@ -2,7 +2,7 @@ Title
 A rotating-cut method and a new lower bound for the length of Collatz cycles
 
 Abstract
-Every nontrivial positive Collatz cycle has at least $2\,396\,860\,564\,955$ odd terms and $3\,798\,934\,114\,911$ shortcut steps. We join two sequences of rotating upper cuts. One uses part of a previously checked grid for $4x+1$. The other advances a cut for $x$ by an integer recurrence and tests the few possible crossings at each position. The combined bound is $1.458$ times the earlier odd-term bound of $1\,643\,749\,725\,074$ at the same verified floor $2^{71}$. We give the finite tests, code, transcripts and a Lean proof of the deduction from the tests and the convergence verification below the floor.
+Every nontrivial positive Collatz cycle has at least $11\,571\,718\,688\,839$ odd terms and $18\,340\,740\,190\,704$ shortcut steps. We extend the rotating-cut method by applying S. R. Bonam's variable stopping rule to the shifted coordinate $x-2$. A prefix of at most 91 steps suffices at all high levels. At each lower address only one integer can require a descent check. The odd-term bound is $4.828$ times the version 1.3 bound of $2\,396\,860\,564\,955$ at the same verified floor $2^{71}$. We give the finite tests and a Lean proof of the deduction from the finite verification and convergence below the floor.
 
 Primary category
 math.NT
@@ -11,4 +11,4 @@ Cross-list
 math.DS
 
 Comments
-15 pages, 3 tables. Code, transcripts and Lean deduction at https://github.com/pml777/collatz-cycle-bound/releases/tag/v1.3
+19 pages, 4 tables. Code, transcripts and Lean deduction at https://github.com/pml777/collatz-cycle-bound/releases/tag/v1.4

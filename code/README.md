@@ -1,6 +1,82 @@
 # Reproducing the finite tests
 
-## Replay the release
+## Row 8
+
+Run these commands from the **code** directory. Python 3.9 or later
+suffices for the transcript replay. The native programs require a C++20
+compiler with unsigned 128-bit integers and the GMP and GMP C++ libraries.
+
+```sh
+python3 -B shifted/replay.py
+```
+
+[The ordered transcript](certificates/row8.txt) has one line per chunk.
+Each begins with `chunk` followed by twenty decimal integers.
+
+| Fields | Meaning |
+|---|---|
+| 1–2 | Left endpoint, right endpoint excluded |
+| 3 | Addresses sent by the grouped filter |
+| 4 | Descent requests after the exact test |
+| 5–15 | Requests by level 0 through 10 |
+| 16–18 | Total shortcut steps in descents, latest successful inspection, paths switched to arbitrary precision |
+| 19–20 | Sums of tested inputs and successful endpoints, each modulo 2⁶⁴ |
+
+The replay verifies the margin calculations, coverage of all 68,325 chunks,
+the counts and bounds, equality with five separately recomputed records,
+and the SHA-256 digest in [totals.json](shifted/totals.json). It also
+rejects ten altered records and an incomplete transcript. The deadline is
+65,536 shortcut steps. The latest inspection can occur after the first
+drop. The transcript alone cannot show that every orbit was evaluated.
+
+### Recompute the tables and sample chunks
+
+```sh
+python3 -B shifted/tables.py shifted/scan.cpp
+g++ -std=c++20 -O3 -march=native -Wall -Wextra -Werror shifted/scan.cpp -lgmpxx -lgmp -o scan8
+g++ -std=c++20 -O3 -march=native -Wall -Wextra -Werror shifted/independent.cpp -lgmpxx -lgmp -o independent8
+python3 -B shifted/scalar.py ./scan8
+./independent8 shifted/samples.txt
+./independent8 shifted/samples.txt --first-large
+```
+
+The table check uses single steps for each of the 20,736 group entries,
+65,536 thresholds, 2,048 lists and 4,096 affine jumps. It rejects a
+deliberately changed mask. The scalar check compares detailed tuples
+at four short intervals of row 8. The sample file lists the records for
+indices 0, 68,324, 22,775, 34,162 and 385 in that order. The independent
+reader evaluates all eleven levels directly and inspects descents with
+two six-step jumps. The second invocation checks the first chunk needing
+a large-integer path. Neither sample is a second complete scan.
+
+### Repeat the full native calculation
+
+Use a fresh output path and choose the number of workers to suit local
+resources. The example uses four. This is a large computation.
+
+```sh
+python3 -B shifted/regenerate.py ./scan8 row8-new.txt --workers 4
+python3 -B shifted/replay.py row8-new.txt
+```
+
+The driver invokes `scan8 8 START END count` on intervals of 2²⁸ positions,
+except for the final shorter interval. Each start must be divisible by 8,192.
+For a small check, `./scan8 8 0 8192 detail` prints position, level,
+starting integer, inspection time and endpoint for every retained input,
+followed by the chunk summary. Using 8 as the first argument selects the
+published grid. The separate parameter 2 exercises the shifted code at the
+earlier spacing. The original row 2 calculation below uses a different cut.
+
+The grouped reader uses the shifted coordinate described in Section 6,
+following [S. R. Bonam's variable cut, v1.1.0](https://doi.org/10.5281/zenodo.25577054).
+The numerator for every starting integer uses the full fractional product.
+The Lean statement `Collatz.Composite.RowEight.bound` takes the finite
+descent implication in [Shifted.lean](../lean/Shifted.lean) and convergence
+below 2⁷¹ as its external inputs.
+
+## Earlier grids and the joined list
+
+### Replay the earlier results
 
 From this directory, with Python 3.9 or later, run
 
