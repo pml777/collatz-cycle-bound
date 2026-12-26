@@ -1,8 +1,20 @@
+# Collatz cycle bounds
+
+## At least 211 runs of equal halving counts in every nontrivial positive Collatz cycle
+
+P. Levchenko · 26 December 2026
+
+[Note](runs/runs211.pdf) · [Computation and replay](runs/README.md) · [Lean deduction](runs/lean/Runs.lean) · [Release](https://github.com/pml777/collatz-cycle-bound/releases/tag/runs-211)
+
+A run is a maximal cyclic block of identical halving counts between consecutive odd terms. This result uses a separate computation from the earlier length bound below.
+
+---
+
 # A rotating-cut method and a new lower bound for the length of Collatz cycles
 
 P. Levchenko · Version 1.4 · 24 December 2026
 
-[Paper](paper/grid_bound.pdf) · [Lean deduction](lean/Shifted.lean) · [Reproduction](code/README.md) · [Paper DOI](https://doi.org/10.5281/zenodo.25468477) · [Software DOI](https://doi.org/10.5281/zenodo.25451873)
+[Paper](paper/grid_bound.pdf) · [Lean deduction](lean/Shifted.lean) · [Reproduction](code/README.md) · [Paper DOI](https://doi.org/10.5281/zenodo.25468477) · [Software DOI](https://doi.org/10.5281/zenodo.25588935)
 
 Every nontrivial positive Collatz cycle has at least **11,571,718,688,839 odd terms** and **18,340,740,190,704 shortcut steps**.
 Counting the halving after an odd step separately gives at least **29,912,458,879,543 ordinary steps**.
