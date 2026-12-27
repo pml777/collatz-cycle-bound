@@ -1,0 +1,1693 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=30mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\paperauthor}{P. Levchenko}
+\newcommand{\runfloor}{256}
+% The excluded run budget and the next budget can have different start counts.
+\edef\runbudget{\number\numexpr\runfloor-1\relax}
+\newcount\stagecount
+\stagecount=\runbudget\relax
+\divide\stagecount by 2
+\edef\stagebudget{\the\stagecount}
+\stagecount=\runfloor\relax
+\divide\stagecount by 2
+\edef\nextstarts{\the\stagecount}
+\edef\nextcharge{\number\numexpr2*\nextstarts\relax}
+\newcommand{\normbudget}{242}
+\edef\offsetruns{\number\numexpr\runbudget-\normbudget\relax}
+\newcommand{\papertitle}{At least \runfloor\ runs of equal halving counts\texorpdfstring{\\}{ }in every nontrivial positive Collatz cycle}
+\hypersetup{pdftitle={\papertitle},pdfauthor={\paperauthor},pdfcreator={LaTeX}}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\ifdefined\pdfcompresslevel\pdfcompresslevel=1\fi
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\eps}{\varepsilon}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\resultbox}[1]{%
+  \par\medskip\begingroup\setlength{\fboxsep}{8pt}%
+  \noindent\fbox{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+  #1\end{minipage}}\par\endgroup\medskip}
+\title{\papertitle}
+\author{\paperauthor}
+\date{27 December 2026}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Every nontrivial positive Collatz cycle has at least \runfloor{}
+maximal cyclic runs of equal halving counts, with no restriction
+on those counts. A logarithmic gap forces some rising runs to
+start low. We cut the cycle at these starts and bound each arc.
+For a long arc we derive lower bounds for the next rising starts
+and test whether a single integer can satisfy them in order.
+We use Ba\v{r}ina's verification below \(2^{71}\), a separation
+estimate of Simons and de Weger, and finite integer calculations.
+With these cuts, adding rows within the precision limits of
+the sub-hour tests falls short of the next comparison.
+A larger, untested row would clear it. The timings give
+no general lower bound on computation time.
+\end{abstract}
+
+\section{The count and the result}\label{sec:statement}
+
+List the odd terms of one least period of a positive Collatz cycle as
+\(x_0,\ldots,x_{k-1}\), with \(x_k=x_0\). Write
+\[
+  2^{a_i}x_{i+1}=3x_i+1,\qquad a_i=\nu_2(3x_i+1).
+\]
+The entry \(a_i\) counts all the halvings up to the next odd term.
+A \emph{run} is a maximal cyclic group of equal entries, as in
+Luca~\cite[(1.2)]{Luca}. For a nonconstant list the number of runs
+is \(R=\#\{i:a_i\ne a_{i-1}\}\), with indices taken modulo \(k\).
+A constant list has one run. The trivial odd cycle \((1)\) has list
+\((2)\).
+
+\resultbox{\begin{theorem}\label{thm:runs}
+Assume the convergence verification for positive integers below
+\(2^{71}\) reported by Ba\v{r}ina~\cite[Section 6]{Barina}.
+Every nontrivial positive Collatz cycle satisfies
+\[
+                       R\ge \runfloor .
+\]
+The halving counts \(a_i\) are unrestricted.
+\end{theorem}}
+
+For example, the auxiliary rule \(3x-1\) gives the odd cycle
+\[
+ 17\longrightarrow25\longrightarrow37\longrightarrow55
+ \longrightarrow41\longrightarrow61\longrightarrow91
+ \longrightarrow17 .
+\]
+Its list \(1,1,1\mid2\mid1,1\mid4\) has seven entries and four
+runs. Starting at 25 splits the initial run of ones across the
+ends of the list. It still counts once. Theorem~\ref{thm:runs}
+concerns \(3x+1\).
+
+\paragraph{The argument.}
+Mark the low starts of rises. If an arc between marks
+contains almost all the odd terms, each run spent at its
+beginning leaves fewer runs for the rest. The next rises
+must start high enough to cover the remaining length.
+
+\section{Forcing low starts}\label{sec:charge}
+
+Put \(F=2^{71}\), \(\alpha=\log_2 3\), \(\gamma=\alpha-1\),
+\(t=\sum_i a_i\) and \(g=t\ln 2-k\ln 3\). Every odd label on a nontrivial cycle satisfies \(x-1\ge F\) by the verification and
+oddness. A step with \(a=1\) rises and one with \(a\ge2\) falls
+strictly. Both occur. Call the initial odd term of a run of ones
+a \emph{start}. A stage consists of a rise and the chain of falling
+runs before the next start.
+
+Suppose, for a contradiction, that \(R\le G=\runbudget\). Each
+stage uses at least two runs, so there are at most
+\(n=\floor{G/2}=\stagebudget\) starts. Multiplication of the
+odd-step identities gives the following estimate, also used in
+\cite[Section 3]{rs277}.
+\begin{equation}\label{eq:charge}
+ 0<g=\sum_i\ln\left(1+\frac{1}{3x_i}\right)
+   <2\sum_{\text{starts }v}\frac{1}{v-1}\le\frac{2n}{F}.
+\end{equation}
+Indeed, each summand is below \(1/(3(x_i-1))\).
+Along a rise \(x-1\) increases by a factor at least \(3/2\).
+Charge the rising departures to their start, with geometric sum
+\(\sum_{j\ge0}(2/3)^j=3\). Going backwards from the next start,
+\(x-1\) increases by a factor at least \(4/3\) per fall. Charge
+the falling departures, including the peak, to that next start,
+with sum \(\sum_{j\ge1}(3/4)^j=3\).
+
+For an integer \(b\ge70\) call a start low if \(v\le Y=2^{b+1}-1\).
+Every higher odd start satisfies \(v-1\ge2^{b+1}\). If at most
+\(m-1\) starts are low, \eqref{eq:charge} gives a strict upper
+bound. Hence for \(1\le m\le n\),
+\begin{equation}\label{eq:marks}
+ Fg\ge 2(m-1)+(2n-2m+2)2^{70-b}
+       \quad\Longrightarrow\quad
+       \text{at least \(m\) starts are low}.
+\end{equation}
+Mark any \(m\) of them. The arcs between marks partition the odd
+departures and the runs. Each arc begins with a rise and ends in a
+fall. With one mark it contains the whole period. For this use of
+marked arcs see \cite[Lemmas 4.5 and 4.7]{rs206}
+and \cite[Theorems 3--3D]{rs414}.
+
+\subsection{Heights and the last descent}\label{sec:height}
+
+Write \(X=(x+1)/2\) and \(z=\log_2 X\). The marked ends have height
+at most \(b\). Each rising step multiplies \(X\) by \(3/2\).
+A complete rise therefore has length \(r=\nu_2(X)\le z\) and
+leaves height \(z+\gamma r\le\alpha z\). For a fall,
+\begin{equation}\label{eq:fall}
+                 2^a X'=3X+2^{a-1}-1 .
+\end{equation}
+All the arcs here follow the cycle. This matters for the
+height lost in a fall. Since \(X'>2^{70}\), we have
+\((2^{a-1}-1)/(2^aX')<2^{-71}\), so
+\[
+ z'-z\le\alpha-a-\log_2(1-2^{-71})
+          <\alpha-a+2^{-65}\le-\delta,
+ \qquad \delta=2-\alpha-2^{-65}.
+\]
+In particular each fall loses more than 0.415 in height.
+For a path allowed to dip below the verified range this
+estimate would need separate justification.
+
+For \(u\) consecutive falls at exponent \(a\) taking \(x\) to \(y\),
+put \(B=2^a-3\). Iteration gives
+\[
+ 2^{au}(By-1)=3^u(Bx-1).
+\]
+Both factors in parentheses are positive, so \(2^{au}\mid Bx-1\)
+and \(3^u\mid By-1\). Bounding them by \(2^{a+z+2}\) and
+\(2^{a+z'+2}\), respectively, gives \(u\le z/a+2\) and
+\(\alpha u\le a+z'+2\), where \(z'\) is the final height.
+If the run ends at a mark, use the latter for \(a<2^{32}\) and
+the former otherwise. In either case
+\begin{equation}\label{eq:last}
+                  u\le 2^{-32}z+b+2^{32}+2.
+\end{equation}
+
+\section{Two successive rises}\label{sec:pair}
+
+Consider two rising runs of lengths \(r,r'\) separated by one
+constant falling run (type 1), or by at most two constant falling
+runs (type 4). Thus every type 4 row also supplies a type 1
+bound. A row of positive integers \((N,E)\) certifies
+\begin{equation}\label{eq:pair}
+          z\le N\quad\Longrightarrow\quad r+r'\le N+E
+\end{equation}
+at the initial height \(z\). Only divisibility by \(2^{r'}\) at
+the second start is required. We give the certificate and the
+bounds on the arithmetic used to check it.
+
+\subsection{The congruence}
+
+Write \(X=2^r D_0\) with \(D_0\) odd. The shifted peak is
+\(3^rD_0\). If \(r\le\floor{E/1.585}\), then \(r'\le N+\gamma r\)
+and \(\alpha<1.585\) proves \eqref{eq:pair}. Cover the remaining
+integers through \(N\) by consecutive blocks \(r=h+j\),
+\(0\le j\le J\). Within each block put
+\[
+ P=N-h+\lceil0.585J\rceil+1,\qquad M=N+E-h-J+3,\qquad Z=3^{-h}.
+\]
+Thus \(D=3^jD_0\) satisfies \(0<D\le2^{P-1}\), since
+\(D_0\le2^{N-h-j}\). A violation requires \(r'\ge M-2\).
+
+Number the individual falls starting at zero, with exponents
+\(a_i\), and put \(s_i=\sum_{l<i}a_l\). Solving \eqref{eq:fall}
+backwards replaces the shifted input by
+\((2^aX'+1-2^{a-1})/3\). The intervening falls give at least
+two additional binary places. The term containing the next start
+therefore vanishes modulo \(2^M\), leaving
+\begin{equation}\label{eq:residue}
+ D\equiv Z\sum_i 2^{s_i}(1-2^{a_i-1})3^{-1-i}
+                      \pmod{2^M}.
+\end{equation}
+Odd denominators here and below are inverted modulo the indicated
+power of two. Terms with \(s_i\ge M\) and all their successors
+vanish. At \(s_i<M\) one exponent \(M-s_i+1\) represents all
+larger choices as well, since the negative part and the tail vanish.
+
+For one falling run of exponent \(a\) and length \(u\), the sum in
+\eqref{eq:residue}, including \(Z\), is
+\begin{equation}\label{eq:one}
+ \sum_{d=0}^{u-1}2^{ad}(1-2^{a-1})3^{-h-1-d}.
+\end{equation}
+
+\subsection{Splitting two descents}\label{sec:split}
+
+Suppose the exponents are \(a^u e^v\), where \(a,e\ge2\) and
+\(u,v\ge1\). Put
+\[
+ L=au,\qquad T_a(u)=(1-2^{a-1})\,\frac{2^{au}-3^u}{2^a-3}.
+\]
+The two contributions in \eqref{eq:residue} are \(ZT_a(u)3^{-u}\)
+and \(2^L3^{-u}ZT_e(v)3^{-v}\). Now the total divisibility is by
+at least \(2^{M+L}\), since \(ev\ge2\) in addition to the \(L\)
+halvings and \(r'\ge M-2\). Multiplying by \(3^u\) gives
+\begin{equation}\label{eq:junction}
+ 3^uD\equiv ZT_a(u)+2^L ZT_e(v)3^{-v}\pmod{2^{M+L}} .
+\end{equation}
+Write \([s]_i\) for the least nonnegative residue of \(s\) modulo
+\(2^i\). Form two lists of fractions
+\[
+ U(a,u)=\frac{[ZT_a(u)]_{M+L}}{2^{M+L}},\qquad
+ V(e,v)=\frac{[ZT_e(v)3^{-v}]_M}{2^M}.
+\]
+Since \(3^u<2^L\), the fractional part must satisfy
+\begin{equation}\label{eq:hit}
+             0<\{U(a,u)+V(e,v)\}\le2^{P-1-M}.
+\end{equation}
+The right list is independent of \(a,u\). The additional \(L\)
+bits in \eqref{eq:junction} absorb the growth of \(3^u\).
+
+On the right use \eqref{eq:one} with \(2\le e\le M+1\),
+\(v\ge1\) and \(e(v-1)<M\). Longer runs and larger exponents
+give the same residues by the truncation above. Test each right
+entry by itself, with \(U=0\). This covers \(L\ge M\), since
+then the second run vanishes in \eqref{eq:residue}. Equal
+exponents concatenate. For type~4 it remains to pair the right
+entries with \(a\ge2,\ u\ge1,\ au<M,\ a\ne e\) on the left.
+Reversing the geometric sum gives
+\[
+ U(a,u)\equiv\sum_{i=1}^{u}
+       \frac{[3^{i-1}Z]_{2M}(1-2^{a-1})}{2^{M+ai}}\pmod1 .
+\]
+All denominator exponents are below \(2M\), so the representative
+suffices. Summing \(\floor{(M-1)/i}\) over the possible
+indices and including the opening terms gives \(O(M\log M)\)
+entries in each list. This counts generated entries, with the
+cost of large-integer arithmetic separate.
+
+\subsection{Integer certificates for the two lists}\label{sec:error}
+
+Write \(B=2^{64}\). For each fraction in the lists we compute a
+64-bit integer, called its word. Define
+\[
+  D(z,i)=\floor{B^2z/2^i}\bmod B^2\quad(i>0),
+   \qquad D(z,i)=0\quad(i\le0).
+\]
+For an exponent \(A\) and run length \(s\), take \(0\le d<s\)
+and \(q=24\floor{d/24}\). The following table specifies the
+residue \(z\), multiplier \(p\) and shift \(i\) at each term.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+List & \((A,s)\)& \(z\) & \(p\)& \(i\)\\
+\midrule
+Right & \((e,v)\)& \([3^{-h-q-24}]_M\)& \(3^{q+23-d}\)& \(M-ed\)\\
+Left  & \((a,u)\)& \([3^{q-h}]_{2M}\)& \(3^{d-q}\)& \(M+a(d+1)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Sum \(p(D(z,i)-D(z,i-A+1))\) modulo \(B^2\), then divide the
+least residue by \(B\) and round down. Denote the two words by
+\(x,y\) for the left and right lists, with \(x=0\) in the
+single-run test. Before truncation the terms are precisely
+those of \(U,V\) modulo one, by the reversed sum and \eqref{eq:one}.
+
+The table shares a power of three across 24 terms. On the left,
+multiply by \(3^{24}\) modulo \(2^{2M}\) to advance a block.
+On the right only \(M-2q\) bits are needed. Divide at the new
+precision by \(f=3^{24}\) using base-\(B\) digits \(v_j\) and
+initial carry \(c_0=0\). The digit equations are
+\[
+ w_j=(v_j-c_j)f^{-1}\bmod B,\qquad
+ fw_j+c_j=v_j+Bc_{j+1}.
+\]
+Summing by place value verifies the division modulo the retained
+power of two. The carries are below \(f\), so 128 bits suffice.
+
+Put \(w=\min(60,M-P+1)\), \(\tau=2^{64-w}\). Both checks
+require \(w\ge2\) and \(8M3^{23}<B\). The error of a difference
+of two floors is less than one unit before multiplication.
+Each list entry has at most \(M\) terms, with \(p\le3^{23}\).
+Consequently each word differs from \(B\) times the exact
+fraction by an amount in \((-1-1/8,1/8)\) on a suitable lift.
+An exact hit in \eqref{eq:hit} has scaled fractional part in
+\((0,\tau]\). Even with wraparound it must therefore satisfy
+\begin{equation}\label{eq:score}
+             (x+y+3)\bmod B\le \tau+4 .
+\end{equation}
+
+\paragraph{The 46 smaller rows.}
+Each interval records the minimum left side of \eqref{eq:score}
+and a tuple attaining it. Check all single entries and sort the
+right words once. For each left word, take the next right word
+in cyclic order starting at \(-3-x\) with exponent different from \(a\). This minimizes
+the score for that left word. The checker recomputes the global
+minimum and its witness and requires the minimum to exceed
+\(\tau+4\). Checking the witness alone would give an upper bound
+on the minimum.
+
+\paragraph{The 34 larger rows.}
+Again test each right word alone. For type~4, divide the circle
+of residues into bins of width \(2\tau\). For each \(x\) query
+the bins containing \(-3-x\) and \(-3-x+\tau+4\) modulo \(B\).
+Since \(\tau\ge16\), these cover the entire closed interval.
+The hash table compares full keys, resolves collisions by linear
+probing and stores the exponent classes \(2,3,\ge4\) in each bin.
+Ignore a nonempty bin only when its sole class is the matching
+exponent \(a=2\) or \(a=3\), already covered by concatenation.
+Any other occupied bin causes rejection.
+
+\paragraph{Coverage.}
+Each row starts at \(1+\floor{1000E/1585}\).
+The smaller rows give consecutive inclusive intervals ending at
+\(N\). For the larger rows the file specifies a width, with
+the last block shortened to end at \(N\). Recompute \(M,P\)
+on every interval. For type~4 the left list has
+\(\sum_{a=2}^{M-1}\floor{(M-1)/a}\) entries. The right list
+for either type has this sum plus \(M\). These counts check
+coverage. The residue comparisons prove the exclusions.
+
+\subsection{Extending the table with single descents}\label{sec:longrows}
+
+A single descent needs only the right list. This permits much
+larger moduli, since the partial sums can be tested as they are
+formed. For clarity we give a separate error bound for this
+calculation. We replace the shift in \eqref{eq:score} because the
+rounding now takes place at each term.
+
+Use blocks of 40 terms. For exponent \(a\ge2\) and index
+\(0\le d<M/a\) put \(i=M-ad\), \(v=40(1+\floor{d/40})\),
+\(z=[3^{-h-v}]_M\) and \(f=3^{v-1-d}\).
+Form the integer
+\[
+  y_d=\floor{\frac{\bigl(f(D(z,i)-D(z,i-a+1))\bmod B^2\bigr)}{B}} .
+\]
+Keep the running sum \(S_u=\sum_{d<u}y_d\bmod B\) separately
+for each \(a\). Enumerate \(a=2,\ldots,M+1\) at \(d=0\),
+and \(a=2,\ldots,\floor{(M-1)/d}\) at \(d>0\).
+These are exactly the single-run cases of \eqref{eq:one},
+including the representative for all larger exponents.
+For \(N\le180\,000\,000\) we use the necessary condition
+\begin{equation}\label{eq:longtest}
+             (S_u+2M)\bmod B\le \tau+4M .
+\end{equation}
+Indeed, on a lift to the real line the difference of the two
+floors contributes error less than \(f/B\le3^{39}/2^{64}<1/4\)
+in either direction. Taking the high word loses less than one
+more unit. Thus the accumulated error over at most \(M\) terms
+has absolute value below \(2u\le2M\), even allowing the truncation
+below. Translating by \(2M\) gives \eqref{eq:longtest} since a
+hit lies in \((0,\tau]\) and \(\tau+4M<B\).
+For larger rows a hit necessarily satisfies
+\[
+              \max(0,\min(S_u,B-S_u)-2u)\le\tau .
+\]
+Indeed the circular distance to zero is at most \(\tau+2u\).
+Each block must have minimum score strictly above the
+applicable threshold.
+
+\paragraph{Computing the powers.}
+Start with the least \(v=40\cdot2^l\) such that \(2v\ge M\).
+An interval \([u,v)\) carries the power \(3^{-h-v}\). At a
+split \(w=(u+v)/2\) the right half keeps this power, and the
+left half multiplies it by \(3^{v-w}\). At the leaves this gives
+the stated 40-term rule. Keeping just the low \(M-2u\) bits
+suffices for all indices in the interval, because \(a\ge2\).
+Visit the left half before the right to preserve the order of summation.
+
+Once \(a\) is fixed, bits at positions \(M-au\) and above have
+no effect. The implementation can also discard \(o\) low bits,
+rounding down to a multiple of \(2^o\), when
+\(0<o\le M-av-192\). To see the cost, follow a descendant at
+index \(d\). The discarded part is less than \(2^o\), multiplied
+by \(3^{v-1-d}\) on the way to the term. In units of the final
+word its effect before the floors, modulo \(B\), is bounded by
+\[
+ \frac{B\,2^o\,3^{v-1-d}(1+2^{a-1})}{2^{M-ad}}
+ \le 2^{-128}\frac{1+2^{a-1}}{2^a}
+                   \left(\frac{3}{2^a}\right)^{v-1-d}
+ \le 2^{-128}.
+\]
+The bound also applies when the second shift is nonpositive,
+since its term is integral. With \(M\le450\,000\,000\) there
+are fewer than 32 such truncations on a branch. Their total
+cost fits within the allowance in \eqref{eq:longtest}.
+
+\paragraph{Further type~4 rows.}
+For these rows the program uses the same
+two-list test, with leaves of length 24. On the right it restricts
+the powers as above. On the left the numerator at index \(d\) is
+\(3^{d-h}\), with denominator exponents \(M+a(d+1)\) and
+\(M+ad+1\). These increase with \(d\). Start an interval
+\([u,v)\) at \(3^{u-h}\) and multiply by \(3^{w-u}\) to pass
+to its right half at a split \(w\). Retain \(2M\) bits before
+fixing \(a\). Thereafter retain bits from
+\(\max(0,M+au-192)\) through \(M+av-1\), rounding the range
+outwards to whole words. A discarded low part grows by at most
+\(3^{d-u}\le2^{a(d-u)}\), so its effect on either fraction is
+below \(2^{-192}\). Accumulate the products modulo \(B^2\)
+before taking the high word. The pre-rounding error in units
+of \(1/B\) is at most
+\(M(3^{23}/B+64B\,2^{-192})<1/8\) for the blocks used here.
+Thus the test \eqref{eq:score} and the bin argument still apply.
+
+\subsection{Up to four intervening runs}\label{sec:window}
+
+For the ordered cuts we also bound the sum of the lengths of
+two or three rises. Use \(\mathsf U\) for a whole rising run
+and \(\mathsf D\) for one falling run, of arbitrary positive
+length at a constant exponent. We use the following sets of words between the initial and final rises.
+\begin{align*}
+ \mathcal W_3&=\{\mathsf D,\mathsf{DD},\mathsf{DDD},\mathsf{DUD}\},\\
+ \mathcal W_4&=\mathcal W_3\cup
+       \{\mathsf{DDDD},\mathsf{DUDD},\mathsf{DDUD}\}.
+\end{align*}
+A row \((N,E',w,f)\) for either set asserts that, at height
+at most \(N\) and with initial rise of length \(r\ge f\), the
+sum of all the rises, including any intervening \(\mathsf U\),
+is at most \(N+E'\).
+
+Cover \(f\le r\le N\) by blocks \(h\le r\le h+J\) of width
+\(1+\floor{(E'-w)/1.585}\), shortening the last one.
+Keep \(P,Z,D\) from Section~\ref{sec:pair}, but replace the
+modulus exponent by
+\[
+             M=P+w\le N+E'+1-h-J .
+\]
+A violation requires at least \(M\) rising steps after the opening
+rise. If \(I=a^v\) is the initial falling run, put \(L=av\)
+and write \(V\) for the rest of the intervening word, expanded
+to individual exponents. Put
+\[
+ S(V)=\sum_{d=0}^{|V|-1}
+      2^{a_0+\cdots+a_{d-1}}(1-2^{a_d-1})3^{-1-d}.
+\]
+An internal rising step has zero translation, but counts in
+both the exponent sum and the index \(d\). The sum of exponents in \(V\), plus the length of the last
+rise, is at least \(M\) since it includes every subsequent rise.
+The same substitution as in \eqref{eq:junction} gives
+\[
+ 3^vD\equiv ZT_a(v)+2^L Z S(V)\pmod{2^{M+L}} .
+\]
+As \(3^v<2^L\), the fractional part of the sum of the two
+corresponding fractions lies in \((0,2^{-w-1}]\).
+
+For \(L<M\) list the initial run on the left as before. On the
+right append up to three consecutive falling runs, or one of
+\(\mathsf{UD},\mathsf{UDD},\mathsf{DUD}\), as permitted by the
+word set. Test every partial final falling run. Try each positive
+internal rise length that leaves a visible fall. At remaining
+precision \(t>0\), exponent \(t+1\) represents all larger choices.
+If this truncation makes two adjacent exponents equal, they
+concatenate. All shorter words required by such concatenation
+are included. When \(L\ge M\), or when no right contribution
+is visible, reduce the congruence modulo \(2^M\) and divide by
+\(3^v\). The single-run check with an empty left entry covers
+this case, including a rise that removes all remaining precision.
+
+Each signed term now uses a difference of two fractions truncated
+to 64 bits. Its error has magnitude below one unit in the last
+place. The left has fewer than \(M/2\) visible terms and the
+right at most \(\lceil M/2\rceil\). For the stored words \(x,y\)
+put \(\tau=2^{64-w}\). The checked inequality \(4M<\tau\)
+implies that a violation requires
+\[
+                  (x+y+\tau/4)\bmod 2^{64}\le\tau .
+\]
+Store the left words, including the empty entry, in bins of
+width \(\tau\). For each right word query the bins at the two
+endpoints, allowing wraparound. Ignore a bin only if the right
+word begins at exponent 2 and every left representative in the
+bin ends at exponent 2. Such runs concatenate. The empty entry
+cannot carry this flag. All other occupied bins reject the row.
+
+\section{How many odd steps fit on one arc?}\label{sec:arc}
+
+\paragraph{Peak heights.}
+Starting at a mark, let \(H_i\) bound the height of a start after
+at most \(i\) complete runs and \(P_i\) its ensuing peak. The
+rise to the peak is outside the index \(i\). Use
+\[
+ H_0=H_1=b,\qquad H_i=\max(b,P_{i-2}-\delta)\quad(i\ge2).
+\]
+The basic bound on a peak is \(\alpha H_i\). To sharpen it, begin
+a list with \(\alpha b\). For \(d=1,2\) and \(s=i-d-1\ge0\),
+include
+\[
+ \min\bigl\{\alpha(P_s-d\delta),\ H_s+\gamma(N+E)-d\delta\bigr\},
+\]
+using the least covering \(N+E\) in \eqref{eq:pair} with
+\(N\ge H_s\). For \(d=1\) admit either type, and for \(d=2\)
+only type~4. Omit the second
+term if there is no such row. Indeed the preceding rise and
+\(d\) falling runs cost \(1+d\) runs. The left term bounds the
+new rise from its starting height, and the second uses the sum of
+the two rises. For three or more falling runs include
+\(\alpha(P_{i-4}-3\delta)\) when \(i\ge4\). Take the smaller of
+the largest listed value and \(\alpha H_i\), then take the
+running maximum to obtain \(P_i\). These cases prove the
+bounds by induction.
+
+\paragraph{Choosing rows.}
+A type~4 row controls both short cases. A type~1 row covers one
+falling run between rises. With two or more such runs the preceding
+rise and its descents use at least three runs. At peak index
+\(i\ge4\), this gives \(\alpha(P_{i-3}-2\delta)\) in the latter
+case. With one falling run, the preceding start has height at most
+\(H_{i-2}\le P_{i-3}-\delta\). A type~1 row covering that height
+therefore bounds the peak by
+\(P_{i-3}+\gamma(N+E)-2\delta\).
+This explains placing a further single-descent row every three
+indices. We always evaluate the full recurrence above.
+
+\paragraph{Suffix length.}
+A suffix of \(j\) complete runs beginning at height \(z\) and
+ending at a mark of height at most \(b\) has at most
+\[
+                        A_j z+2j+b+2^{32}+2
+\]
+odd departures. When the suffix begins with a fall we can
+replace \(A_j\) by \(D_j\). With \([v]_+=\max(0,v)\) take
+\[
+ A_1=D_1=2^{-32},\quad
+ D_j=A_{j-1}+\tfrac12[1-\delta A_{j-1}]_+,\quad
+ A_j=\max(D_j,1+\alpha D_{j-1})\quad(j\ge2).
+\]
+The case \(j=1\) follows from \eqref{eq:last}. For an initial
+falling run of length \(u\), bound
+\(u+A_{j-1}(z-\delta u)\) using \(u\le z/2+2\) if its
+coefficient is positive. The additive cost is at most two.
+An initial rise has length at most \(z\), leaves height at most
+\(\alpha z\) and is followed by a fall. Both sequences are
+nondecreasing by induction, since
+\(v\mapsto v+[1-\delta v]_+/2\) is increasing.
+
+\paragraph{Cutting an arc with at most \(q\) runs.}
+The arc begins at a start and ends at a start, both of height
+at most \(b\). It follows the cycle throughout. For a chosen
+\(1\le i<q\), take a prefix of \(i\) runs or the entire arc if
+shorter. Write
+\[
+ T_{i+1}=\sum_{s=1}^{\floor{(i+1)/2}}H_{i+1-2s}.
+\]
+The last rise in this prefix starts after at most \(i-1\)
+runs. Counting backwards, each earlier rise costs at least
+two more runs. Thus the number of rising departures is at
+most \(T_{i+1}\). If there are \(K\) odd departures, the final
+height of the prefix is positive and at most
+\(b+T_{i+1}-\delta K\), since \(\gamma+\delta\le1\).
+
+Write \(l=q-i\). If the arc continues, the height at the cut
+is at most \(H_i\) after a fall, or \(P_{i-1}\) after a rise.
+After a fall \(H_i\) applies even during a descent, since
+the preceding rise and one fall use at least two runs.
+After a rise the next run is a fall. We can bound the
+suffix using \(l\) runs even if fewer remain. Thus the odd
+length is bounded by the following quantity, also for an arc
+ending inside the prefix.
+\begin{equation}\label{eq:split}
+ C(q,b)=\min_{1\le i\le\min(144,q-1)}
+ \left\{
+ \floor{\frac{b+T_{i+1}}{\delta}}+
+ \floor{\max(A_l H_i,D_l P_{i-1})}+2l+b+2^{32}+2
+ \right\}.
+\end{equation}
+The two floors bound two integer lengths separately.
+
+\paragraph{One long arc.}
+If \(m\) starts are marked at height at most \(b\), each arc
+uses at least two runs and hence at most \(G-2m+2\).
+Apart from a longest arc, every arc uses at most
+\(\floor{G/2}\) runs. It follows that
+\begin{equation}\label{eq:line}
+ k\le C(G-2m+2,b)+(m-1)C(\floor{G/2},b).
+\end{equation}
+For a single mark the second term is zero.
+
+\section{Nine intervals for the odd period}\label{sec:period}
+
+For each \(k\) we need a positive gap \(g=t\ln2-k\ln3\).
+Start with \(1/1<\alpha<2/1\). Replace the appropriate endpoint
+by the mediant, keeping the endpoints on opposite sides of
+\(\alpha\). Number the successive distinct upper endpoints
+from zero and let \(k_i\) be the denominator of endpoint \(i\).
+The indices agree with the numerical tables. We use
+\(k_i\le k<k_{i+1}\) through \(i=100\) and combine all
+\(k_{101}\le k<2^{160}\) in the last interval.
+
+For an upper cutoff \(K\), stop when the neighbours
+\(p/q<\alpha<a/d\) have \(q+d\ge K\). They satisfy \(qa-pd=1\).
+For \(0<k<K\) put \(u=qt-pk\ge1,\ v=dt-ak\).
+Since \(k=du-qv\), a negative \(v\) would give \(k\ge d+q\).
+Thus
+\[
+ g=u(a\ln2-d\ln3)+v(q\ln3-p\ln2)\ge a\ln2-d\ln3.
+\]
+Below \(k_{93}\) this gives \(Fg>358\), contrary to
+\eqref{eq:charge}. Applying the same argument to the right
+endpoint of each interval gives the following strict lower
+bounds. Section~\ref{sec:replay} describes the rounding.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\(i\)& \(k_i\) & \(Fg\) exceeds & \(b\)& \(m\)& \(s_i\)\\
+\midrule
+93 & 4,640,282,259,296,926,456 & 63.677546 & 81 & 25 & ---\\
+94 & 27,444,133,206,411,171,953 & 23.905350 & 81 & 12 & 10\\
+95 & 77,692,117,359,936,589,403 & 8.038504 & --- & --- & 5\\
+96 & 205,632,218,873,398,596,256 & 0.210163 & --- & --- & 0\\
+97 & 7,941,964,418,702,608,664,581 & 0.157857 & 81 & 1 & $-10$\\
+98 & 15,678,296,618,531,818,732,906 & 0.105552 & 82 & 1 & $-10$\\
+99 & 23,414,628,818,361,028,801,231 & 0.053247 & 83 & 1 & $-10$\\
+100 & 31,150,961,018,190,238,869,556 & 0.000942 & 89 & 1 & $-10$\\
+101 & 1,752,190,149,218,482,586,763,461 & \(10^{-27}\) & 200 & 1 & $-19$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Whenever \(b,m\) are specified, \eqref{eq:marks} forces at least
+\(m\) starts of height at most \(b\). In interval 93, use 25 such
+marks. The long arc has at most \(G-48\) runs. With a split
+after 127 runs for this arc, the right side of \eqref{eq:line}
+falls short of \(k_{93}\) by
+\(4\,533\,143\,174\,791\,487\,508\). This excludes interval 93.
+The final column gives the offsets used in Section~\ref{sec:cut}.
+
+\subsection{The infinite tail}
+
+For \(2^s\le k<2^{s+1}\) and \(s\ge160\), Simons and de
+Weger~\cite[Lemma 12, p.~61]{Simons}, applying Rhin's estimate
+to a cycle, give
+\[
+ g>\exp\bigl(-13.3(0.46057+\ln k)\bigr)
+   >(2k)^{-13.3}>2^{-11-14(s+2)} .
+\]
+By \eqref{eq:charge}, \(x_{\min}-1<2n/g\). The least odd label
+is a start of height below \(b=20+14(s+2)\). Each stage multiplies
+height by at most \(\alpha<317/200\). There are at most
+\(\stagebudget\) stages, so their total rising length \(J\)
+satisfies \(J\le n b(317/200)^{200}\).
+Also \(2k-J\le t<\alpha k+1\) by \eqref{eq:charge}, giving
+\(k\le3(J+1)\). This contradicts
+\[
+             k\le600(21+14(s+2))(317/200)^{200}<2^s .
+\]
+The strict inequality follows by integer powers at \(s=160\).
+Thereafter the left expression grows by a factor less than two
+at each step.
+
+\section{How high must the next start be?}\label{sec:cut}
+
+The same table of starting heights will treat intervals 94
+through 101. We adjust the number of runs allowed for each
+interval. The cost in runs of removing a few stages is then
+independent of the interval.
+
+\subsection{The initial comparisons}
+
+Put \(\sigma=\offsetruns\). An arc in interval \(i\) with at
+most \(q\) runs has index \(j=q-\sigma+s_i\), with \(s_i\)
+as in Section~\ref{sec:period}. We consider arcs ending at
+a start of height at most 200. An entry \(h_j\) will rule out
+an initial height at most \(h_j\) when the arc contains almost
+all the odd departures. An upper bound on the run count suffices,
+so an entry also applies at any smaller index.
+
+For the nine initial entries compute
+\begin{equation}\label{eq:anchor}
+         C(j+\sigma-s_i,h_j)< k_i-5\cdot10^{16}.
+\end{equation}
+All nine heights exceed 200, so the bound in \eqref{eq:split}
+covers the final endpoint. Each column headed by an interval
+gives the minimizing split for that choice of \(q\).
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+\(j\) & \(h_j\) & 94 & 95 & 96 & 97 & 98 & 99 & 100 & 101\\
+\midrule
+187 & 9529 & 94 & 96 & 98 & 104 & 104 & 104 & 104 & 108\\
+188 & 9529 & 94 & 96 & 98 & 104 & 104 & 104 & 104 & 108\\
+191 & 5990 & 98 & 100 & 102 & 108 & 108 & 108 & 108 & 112\\
+192 & 5990 & 98 & 100 & 102 & 108 & 108 & 108 & 108 & 112\\
+195 & 3758 & 102 & 104 & 106 & 112 & 112 & 112 & 112 & 116\\
+196 & 3758 & 102 & 104 & 106 & 112 & 112 & 112 & 112 & 116\\
+199 & 2351 & 106 & 108 & 110 & 116 & 116 & 116 & 116 & 120\\
+200 & 2351 & 106 & 108 & 110 & 116 & 116 & 116 & 116 & 120\\
+204 & 1469 & 110 & 112 & 114 & 120 & 120 & 120 & 120 & 124\\
+\bottomrule
+\end{tabular}
+\end{center}
+The smallest of the 72 differences \(k_i-C\) is
+\(62\,000\,112\,331\,346\,040\). It occurs at \(i=96\),
+\(j=188\), \(h_j=9529\), \(q=201\), with split 98.
+In particular the 27 comparisons for intervals 94 to 96
+clear the same allowance.
+
+\paragraph{Allowance for the initial stages.}
+In each application fewer than \(10^{16}\) odd departures
+lie outside the chosen arc. The tests on the opening
+use fewer than 3000 more. Each recursive step below
+removes at most three stages, beginning at height at most
+\(10\,000\). Their total number of odd departures is less than
+\[
+           10\,000(2+1.585+1.585^2)/0.415<200\,000 .
+\]
+Indeed, each rising length is at most its starting height,
+each stage multiplies height by at most \(1.585\), and a
+prefix with \(u\) rising steps among \(v\) odd departures
+ends at height at most \(10\,000+u-0.415v\).
+This also bounds a shorter prefix ending at the endpoint.
+Each removal spends at least one run. Even 260 removals
+and the opening use fewer than \(10^9\) odd departures.
+Since \(10^{16}+10^9<5\cdot10^{16}<k_i\), the arc cannot
+end before a required cut, and there are still enough departures
+to contradict \eqref{eq:anchor} on reaching an initial entry.
+
+\subsection{Propagating the heights}\label{sec:propagate}
+
+Let \(r_a\) denote the length of rise \(a\) from the current
+start and \(d_a\) the number of falling runs following it.
+The table in Appendix~\ref{sec:params} gives 35 pairs of rows.
+Each pair consists of a type~4 row \((N,E)\) and a row
+\((N,E',w,f)\) for \(\mathcal W_3\). Check the four inequalities
+\begin{align}
+ N+0.585(f-1)-0.415  &\le h_{j-2},\label{eq:short}\\
+ N+0.585(N+E)-2.245  &\le h_{j-5},\label{eq:two}\\
+ N+0.585(N+E')-1.245 &\le h_{j-6},\label{eq:three}\\
+ 1.585N-3.660        &\le h_{j-5}.\label{eq:many}
+\end{align}
+Then we may put \(h_j=N\). Indeed, suppose the initial height
+is at most \(N\).
+\begin{itemize}
+\item If \(r_1<f\), the next start uses at least two runs.
+Its height satisfies \eqref{eq:short}. Hence assume \(r_1\ge f\).
+\item If \(d_1\ge4\), the next start uses at least five runs.
+Of the four initial falling runs at least two have exponent above 2,
+since adjacent falling runs have different exponents.
+The loss exceeds \(4(0.415)+2\). Use \eqref{eq:many}.
+\item If \(d_1=2\), or \(d_1=1\) and \(d_2\ge2\), take two
+stages. They cost at least five runs. At least one of the
+three or more falling exponents exceeds 2. Thus the loss exceeds
+\(3(0.415)+1\). The type~4 row gives \eqref{eq:two}.
+\item If \(d_1=3\), take two stages. If \(d_1=d_2=1\),
+take three. The intervening word is respectively
+\(\mathsf{DDD}\) or \(\mathsf{DUD}\). Either choice spends
+at least six runs, with at least three falling steps.
+Use \eqref{eq:three}.
+\end{itemize}
+In every case the remaining arc starts at or below an already
+established threshold with enough runs removed. The endpoint
+has not changed. Iterating reaches an initial entry.
+
+For six further updates use \(\mathcal W_4\),
+\eqref{eq:short}, \eqref{eq:three} and
+\[
+                  1.585N-4.075\le h_{j-6}.
+\]
+After the short-rise case, \(d_1\ge5\) forces at least two
+extra units of loss in five falling runs. Otherwise take two
+stages if \(d_1=3,4\), or if \(d_1\le2\) and \(d_1+d_2\ge4\).
+In the remaining cases take three stages. The possible words
+in the latter case are \(\mathsf{DUD},\mathsf{DUDD},\mathsf{DDUD}\).
+All choices use at least six runs and three falling steps.
+Each updated entry increases the previous threshold or supplies
+a new one. The final entries needed below are
+\[
+\begin{array}{c|rrrrrrrr}
+ j   &236&235&234&233&232&231&230&224\\ \hline
+ h_j &78&82&87&93&98&103&154&280 .
+\end{array}
+\]
+
+\subsection{Which arcs remain?}\label{sec:arcsleft}
+
+Write \(J=G-\sigma=\normbudget\). A longest arc, measured in
+runs, between \(m\) marks has index at most
+\(J+s_i-2m+2\). For interval 94 the twelve marks at height
+at most 81 give index at most 230. The other arcs together
+use at most \(80\,426\,289\,460\) odd steps by \eqref{eq:split}.
+The long arc is impossible by \(h_{233}=93\).
+
+For intervals 97 to 100 one mark suffices. The entire period
+from that mark has index at most \(J-10=232\) and starts at
+height at most 89, so \(h_{233}=93\) excludes it. In interval
+101 the index is at most \(J-19=223\), and \(h_{224}=280\)
+covers the starting height of at most 200.
+
+For intervals 95 and 96 the total number of departures on
+all other arcs is at most
+\((n-1)C(n,b)\). For \(b=74,77,93\) the values are respectively
+\(875\,563\,720\,164\), \(921\,246\,357\,402\) and
+\(1\,137\,302\,145\,000\), all below \(10^{16}\).
+Mark every start of height at most 93.
+In interval 95 eight such marks would give index at most
+\(242+5-16+2=233\). In interval 96 six would give at most
+\(242-12+2=232\). Both contradict \(h_{233}=93\). We can
+therefore sharpen the charge by sorting the starts by height.
+\begin{itemize}
+\item In interval 95 at most seven starts have height at most
+93. At least four have height at most 74, since otherwise
+\[
+                 Fg<6+8/16+2(n-7)/2^{23}<8.038504 .
+\]
+\item In interval 96 at most five starts have height at most
+93. Either at least two have height at most 77 or the minimum
+height is at most 74. Otherwise
+\[
+                 Fg<2/16+8/128+2(n-5)/2^{23}<0.210163 .
+\]
+\end{itemize}
+Both estimates follow by assigning the largest allowed
+contribution in \eqref{eq:charge} to each ordered start.
+Absent starts contribute zero.
+
+Now mark \emph{all} starts of height at most 77. A longest
+arc has no such start in its interior. In interval 95, five
+or more marks give index at most 239. With exactly four, all
+four have height at most 74 and the index is at most 241.
+In interval 96, two or more marks give index at most 240.
+With just one the minimum has height at most 74 and the index
+is at most 242. Thus two cases suffice, with upper bounds
+\((B,j)=(74,242)\) or \((77,240)\) on the starting height
+and index, respectively.
+
+\section{Testing the starts in order}\label{sec:direct}
+
+Consider a fall in the \(p\)-th run, counting the opening
+rise as run 1. Its height must exceed
+\[
+ c_p=\max(77,h_{j-p}),
+\]
+using just 77 if the entry is unavailable. Indeed, the next
+start uses at least \(p\) runs and can be no higher. It must
+be internal to the long arc, as justified below. Height at
+most 77 would give an interior mark. Height at most \(h_{j-p}\)
+would leave an impossible arc by Section~\ref{sec:cut}.
+In order from \(p=2\), the two lists of thresholds are
+\[
+\begin{array}{c|l}
+ (B,j)&c_2,c_3,\ldots\\ \hline
+ (74,242)&77,77,77,77,78,82,87,93,98,103,154\\
+ (77,240)&77,77,78,82,87,93,98,103,154 .
+\end{array}
+\]
+Stop each list as soon as the threshold exceeds \(1.585B\).
+Use the last threshold once more if the last run tested is a
+rise and the next fall begins another run.
+
+\paragraph{Retaining a single integer.}
+We test every possible shifted input \(1\le X\le2^B\) whose
+opening step is a rise. After \(k'\) departures the
+candidates in a branch form an arithmetic progression
+\[
+       X=y+3^{k'}d,\qquad 0\le d<2^l,\qquad 1\le y\le3^{k'} .
+\]
+Here \(l\) is the number of free binary places. Begin at
+\(y=1,\ k'=0,\ l=B\). Keep the last exponent and the number
+of runs used. Start a run at the opening step and whenever
+the exponent changes. Write \([v]_l\) for reduction modulo
+\(2^l\) as in Section~\ref{sec:split}.
+
+\paragraph{The rising branch.}
+If the next step rises in run \(q\), the current height is at
+most \(l+1.585k'\). A fall clearing the next cut ends above
+height 77, so its loss exceeds 0.415 by Section~\ref{sec:height}.
+The rise must last at least \(s\) steps from here, where \(s\)
+is the least positive integer satisfying
+\[
+                 l+1.585k'+0.585s-0.415>c_{q+1}.
+\]
+Cap this lower bound at \(l\). These \(s\) rises require
+\(2^s\mid X\), forcing \(d\equiv d_0=[-y3^{-k'}]_s\pmod{2^s}\).
+Replace the state by
+\[
+       \left(3^s(y+3^{k'}d_0)/2^s,\ k'+s,\ l-s\right).
+\]
+A longer rise appears by taking the rising branch again, or
+by continuing exactly when no free places remain.
+
+\paragraph{The falling branches.}
+Except at the initial step we must also try falls. Put
+\(w=3y-1\). Since \(3x+1=2(3X-1)\), the exponent is
+\(a=1+\nu_2(3X-1)\). For \(2\le a\le l\) the exact residue
+of \(d\) is \(d_0=[(2^{a-1}-w)3^{-k'-1}]_a\).
+Substituting \(d=d_0+2^a d'\) in \eqref{eq:fall} gives the state
+\[
+       \left((w+3^{k'+1}d_0+2^{a-1})/2^a,\ k'+1,\ l-a\right).
+\]
+The new representative is positive and less than
+\(3^{k'+1}+1\), hence at most \(3^{k'+1}\). The analogous
+bound for rises is immediate. The one remaining coefficient
+\(d=[-w3^{-k'-1}]_l\) gives \(a>l\). Compute its actual valuation
+and successor. This accounts for every exponent, however large.
+
+At run \(q\) discard the branch if
+\(l-a+1.585(k'+1)\le c_q\) for \(a\le l\). This is an upper
+bound on the height after that fall. Once \(a\) is at least the
+previous exponent, larger exponents cannot reduce the run count.
+They too are excluded, since the thresholds are nondecreasing.
+For \(a'>l\) use \(X'<3^{k'+1}2^{l-a'}+1/2\), so
+\(X'\le3^{k'+1}\).
+
+\paragraph{Finishing the test.}
+At \(l=0\) or after the exceptional exponent \(a>l\), follow
+the single remaining integer exactly. Stop on a failed height
+test, or count a survivor at a fall reaching or passing the last
+listed run while clearing the threshold. With free places the
+last threshold already exceeds \(1.585B\), an upper bound on
+the height since \(l+k'\le B\). The complete counts are
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\(B\) & Last run & Progressions & Exact continuations & Max.\ \(k'\)& Survivors\\
+\midrule
+74 & 12 & 21,491,919,266 & 33,161,287,019 & 105 & 0\\
+77 & 10 & 4,634,812,960 & 7,194,620,094 & 102 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The progression column counts calls with \(l>0\). The exact
+column counts individual continuations, including those from
+\(a>l\). Each tested fall occurs within 1000 odd departures.
+For branches discarded by the lower bound on a required rise,
+the earlier fall in question would also occur within this limit.
+The height by then is below \(77+0.585\cdot1000\), so fewer
+than 2000 further falls can precede the next start. Thus the
+3000-step allowance in Section~\ref{sec:cut} applies. In
+particular, that start is internal. Neither opening is possible.
+This excludes the remaining intervals and proves
+Theorem~\ref{thm:runs}.\nobreak\hfill\(\square\)
+
+\section{Limits of this comparison}\label{sec:limits}
+
+We ask whether the same cuts can exclude one more run.
+The two opening tests in Section~\ref{sec:direct}
+depend on the index \(J\). We can either allow a larger \(J\)
+and strengthen those tests, or keep \(J\) fixed and improve
+the length estimates that supply the initial heights.
+
+\paragraph{A test pair.}
+For one more run set \(G=\runfloor\), \(n=\nextstarts\),
+and keep the completed rows. Now \(G-\sigma=243\).
+In interval 96 we must at least handle
+\[
+ K=205\,632\,218\,873\,398\,596\,256,\quad
+ T=325\,919\,355\,854\,421\,968\,365 .
+\]
+Here \(K=k_{96}\) and
+\(0.210163140723<F(T\ln2-K\ln3)<0.210163140724\).
+We need no uniqueness assertion for the pair.
+The estimate \eqref{eq:marks} at this gap gives one mark at
+height 81 since
+\(\nextcharge/2048<Fg<\nextcharge/1024\). It cannot force
+two marks at any height. Six marks at 93 still contradict
+\(h_{233}=93\). With only one mark at 77 the minimum must
+again have height at most 74 by the sorted charge.
+The corresponding long arc can now have index 243.
+
+\subsection{Two direct tests}
+
+Cut the cycle at a marked start. Let \(J_1\) count departures
+with a single halving. We have
+\[
+ J_1=2K-T+\sum_{a_i\ge2}(a_i-2)
+     \ge 85\,345\,081\,892\,375\,224\,147 .
+\]
+Rank the rising starts backwards from the last fall. The
+\(s\)-th has at most \(G-2s\) runs behind it and its length
+is at most its starting height. Thus
+\[
+ J_1\le\sum_{s=1}^{n}\floor{H_{G-2s}} .
+\]
+Using all the rows in Section~\ref{sec:arc}, extend the
+recurrence through the necessary indices. We also evaluate it
+with the more favorable starting height 70. In a further
+relaxation grant excess \(E=1\) at every integer height through
+the largest \(N\) in each type and delete the case of at least
+three intervening falling runs. These concessions can only
+decrease the estimate. The last two lines test the numerical
+method and need not bound any actual cycle.
+\begin{center}
+\small
+\begin{tabular}{@{}rlr@{}}
+\toprule
+\(b\) & Calculation & Sum of integer maxima\\
+\midrule
+81 & Completed rows & 7,368,259,333,623,708,274,463\\
+70 & Completed rows & 6,110,739,299,282,084,074,624\\
+70 & Relaxed & 3,006,445,988,234,162,625,389\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last sum still exceeds \(2K-T\) by
+\(2\,921\,100\,906\,341\,787\,401\,242\). The estimate lets
+each rise attain its own maximum without testing whether all
+the maxima can occur together.
+
+For the other test the cuts in runs 2 to 12 are now
+\[
+                  77,77,77,77,77,78,82,87,93,98,103 .
+\]
+The shifted input \(X=11\cdot2^{69}\) passes all eleven
+height tests, even when imposed at every fall. Its twelve
+runs of exponents are
+\[
+        1^{69}\ 2^2\ 1^4\ 4\ 3\ 2^2\ 1\ 2\ 1^4\ 5\ 1^2\ 3 .
+\]
+The superscripts give lengths. After 89 odd steps the next
+rising start has shifted value
+\(465\,698\,148\,516\,651\,110\,475\,288\,065\,083\,656\).
+This is an open path. It shows why the twelve-run test fails.
+
+The next threshold would be 154 at run 13. A bounded trial
+stopped at progression call \(100\,000\,001\). At height 74 alone the full
+traversal requires \(107\,638\,739\,401\)
+progression calls, excluding individual continuations.
+To compute the count, assign weight one to each call with
+\(l>0\) and add the counts of its non-singleton children,
+assigning zero to \(l=0\). Cache this recurrence on
+\((k',l,p,\text{last exponent})\). The lengths forced on rises
+and the branches omitted on falls depend only on this tuple,
+so \(y\) is unnecessary for counting calls. An hour would
+require at least \(29\,899\,650\) calls per second, compared
+with about \(8.4\) million per elapsed second on the completed
+height-74 traversal. The thirteen-run test remains unfinished.
+
+\subsection{Larger tables with the same cuts}\label{sec:peaks}
+
+To retain \(J=\normbudget\) we need \(\sigma=14\).
+In interval 96 the entry \(j=188,\ h_j=9529\) then calls for
+\(q=202\). Even allowing all 201 positive splits in
+\eqref{eq:split}, the minimum with the completed rows is
+\[
+           269\,451\,056\,923\,690\,735\,395>K
+           \qquad\text{at split }100 .
+\]
+This fails even without the allowance in \eqref{eq:anchor}.
+
+\paragraph{How large must a new row be?}
+Grant a new row of weight \(N+1\) at every integer
+\(L\le N\le U\). At lookup height \(H\) the extra option is
+\(\max(L,\lceil H\rceil)+1\) if its row is available.
+Use type~1 for one intervening falling run or type~4 for
+either one or two. Keep all completed rows. As \(U\) increases
+no cost increases. Indeed the least covering weight is
+nondecreasing in the requested height, with a missing option
+treated as infinite. All height and length updates preserve
+this ordering. Bisection in \(U\), checking the two adjacent
+integers, and a separate test allowing arbitrary heights give
+the following necessary conditions for a numerical estimate
+below \(K\).
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Additions & \(L\) & Required \(U\) at least & Split at least\\
+\midrule
+Type 1 & 1 & 557,275,399 & 91\\
+Type 1 & 355,917,267 & 564,084,490 & 91\\
+Either type & 1 & 37,964,856 & 84\\
+Either type & 27,111,133 & 42,970,128 & 84\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the unrestricted-height test it suffices to cover all
+heights reached with no new rows. These bounds concern the
+comparison alone. They do not assert that any such row passes
+its residue test.
+
+\paragraph{Precision in place of height.}
+The largest modulus exponent needed for a row can be smaller
+than \(N\). For example, the type~4 row
+\((27\,111\,132,21\,812\,768)\) needs one block at
+\(M=21\,812\,771\). It enters the proof. Removing this row
+alone makes the estimate in \eqref{eq:anchor} for \(i=96\),
+\(j=188\) exceed \(k_{96}\) by
+\(60\,005\,112\,508\,341\,700\,191\).
+
+Suppose that the precision of every block of a new row is at
+most \(s\). The opening block starts at \(1+\floor{E/1.585}\)
+and has span \(J'\le(E+1)/1.585\), since \(M\ge P+1\) in
+Section~\ref{sec:pair}. The terminal block ends at \(N\).
+Substitution gives
+\[
+ 1585s\ge1585(N+2)-415E-1000,\qquad E\le s-3 .
+\]
+At \(u=\lceil H\rceil\) grant the additional weight \(u+e_s(u)\),
+where
+\[
+ e_s(u)=\max\left(1,
+          \left\lceil\frac{1585(u+2-s)-1000}{415}\right\rceil\right).
+\]
+Omit the option for \(e_s(u)\ge u\) or \(e_s(u)>s-3\).
+Every covering row has \(N\ge u\) and \(E\ge e_s(u)\).
+Here \(u\ge9529\), so if \(e_s(u)\ge u\) the active affine
+term has slope greater than one and the failure persists at
+larger heights. The other failure persists by monotonicity.
+Thus this test allows every eligible improvement at every
+lookup, regardless of the number of additions.
+
+\paragraph{Comparison with measured computations.}
+Let \(s_1,s_4\) be the two limits for new rows. To see the
+storage restriction, write \(D_M=\sum_{a=2}^{M-1}
+\floor{(M-1)/a}\). The type~4 table reserves a power of two
+of eight-byte cells so that the \(M+D_M\) entries occupy at
+most seven tenths of capacity. With \(2^{29}\) cells,
+\[
+ 10(M+D_M)\le7\cdot2^{29}
+ \quad\Longleftrightarrow\quad M\le22\,025\,908 .
+\]
+The right list has \(375\,809\,640\) entries at the next
+integer. The next table size alone requires 8 GiB.
+
+The largest type~1 precision measured in less than one hour
+was \(269\,149\,924\). At that limit and at \(300\,000\,000\),
+with \(s_4=22\,025\,908\), the least estimate is
+\(218\,999\,542\,163\,592\,770\,922>K\) at split 99.
+Bisection with the other precision fixed gives
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Fixed limit & Necessary other limit & Split at least there\\
+\midrule
+\(s_4=22\,025\,908\) & \(s_1\ge300\,937\,258\) & 90\\
+\(s_1=300\,000\,000\) & \(s_4\ge30\,087\,151\) & 88\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Three blocks of the completed type~1 row at \(N=355\,917\,266\)
+took respectively 57 min 48.46 s, 65 min 22.64 s and
+73 min 7.64 s at precisions \(269\,149\,924\), \(305\,078\,441\)
+and \(341\,006\,958\). We retain this entire row in every
+comparison. For the last 34 rows the seven worker times
+ranged from 13 min 5.48 s to 19 min 42.04 s, excluding queue
+waits. Staggered starts gave 74 min 31 s from the initial
+start to completion. The timing comparison is per job.
+These measurements give no general lower bound on elapsed time.
+
+\paragraph{Allowing the longer runs.}
+The precision test alone permits an estimate below \(K\) if
+we allow new type~1 rows up to either of the two larger
+measured precisions. Appendix~\ref{sec:cost} also accounts
+for list sizes. Even at \(s_1=341\,006\,958\), allowing any
+number of new type~1 rows at no charge and up to ten billion
+entries per new type~4 row at \(s_4=22\,025\,908\), the minimum
+is \(206\,337\,369\,088\,308\,355\,574>K\).
+In this relaxation a type~1 precision of at least
+\(342\,849\,902\) is necessary, with split at least 91 there.
+At fifty billion entries the relaxed estimate can fall below
+\(K\). No residue exclusion follows from a relaxed estimate.
+
+\subsection{What would be needed beyond \runfloor}
+
+\begin{itemize}
+\item A type~1 row \((564\,945\,766,88\,626\,689)\) would
+clear all 27 main comparisons at \(\sigma=14\). The smallest
+difference would be \(60\,000\,054\,171\,836\,620\) at
+\(i=96,\ j=188\), split 99. The proposed partition needs ten
+blocks, peak precision \(541\,740\,714\) and
+\(58\,439\,895\,362\) partial sums. Both \(N\) and the peak
+exceed the current type~1 limit of \(450\,000\,000\).
+Linear extrapolation from the largest completed block suggests
+about 116 minutes for the largest proposed block at that load.
+Its residue exclusion remains unproved. The row has not been tested.
+\item A mixture of new rows must meet the precision
+requirements above or change the block construction, storage
+scheme or comparison. The necessary sizes give no certificate
+that such rows exist.
+\item A joint restriction on successive rises or a stronger
+early cut could change the direct tests. With these cuts,
+the thirteen-run test at height 74 and the corresponding test
+at height 77 remain. An independent proof of \(k\ge K+1\)
+would remove this pair and leave the rest of its interval
+to check.
+\end{itemize}
+
+\section{Comparison with earlier work}\label{sec:prior}
+
+See Mimuro~\cite{Mimuro} for two runs and Luca~\cite[(1.2),
+Theorem 2.1]{Luca} for the cyclic count.
+Paper~414~\cite[Corollary 3 and Appendix B]{rs414} gives 162 runs
+by the plain estimate and 178 with marked arcs. The 81 rises in
+Paper~74~\cite[Theorem 2]{rs74} and the 100 in
+Paper~277~\cite[Theorem 3(a)]{rs277} imply 162 and 200 runs
+respectively, since each rise needs a following descent.
+Earlier versions of this work reported unrestricted bounds of
+211, 224 and 229 runs (\href{https://doi.org/10.5281/zenodo.25670767}{Zenodo 25670767},
+\href{https://doi.org/10.5281/zenodo.25671640}{Zenodo 25671640} and
+tag \href{https://github.com/pml777/collatz-cycle-bound/tree/runs-229}{\texttt{runs-229}},
+respectively).
+
+\paragraph{Related arguments.}
+For open paths compare the restarting argument of
+De Jes\'us~\cite[Lemma 7]{DeJesus} and the cuts in
+\cite[Sections 2--4]{rs421}. For a related use of congruences
+at the endpoints of parity words see \cite[Theorem 1]{rs17}.
+Here we use the floor inside every arc, bound the final descent
+by \eqref{eq:last}, and reuse one list of second descents in
+\eqref{eq:junction}. No preprint result or table is an input to
+Theorem~\ref{thm:runs}.
+
+\paragraph{Restricted families.}
+When all \(a_i\le 2\), \cite[Appendix B]{rs414} gives 522 runs.
+Each rise then has one falling run, so the 305 rises
+of \cite[Theorem 3(b)]{rs277} give 610 runs using the
+\(2^{74}\) minimum of \cite[Proposition 5]{rs74}.
+For cyclic products of \((1^a2)^u2^v\), with \(a\ge44\) fixed
+and \(u,v\ge1\), \cite[Theorem 2(a)]{rs142} excludes up to
+300 such blocks without a minimum input, giving \(R\ge602\).
+
+If every one is isolated and preceded by a two, Cerd\'a
+Bennassar~\cite[Corollary 1.2, Lemma 5.1 and Proposition 5.2]{Cerda}
+reports at least 321 maximal groups of his mountain \(A\), or
+885 under the stronger minimum, period and height hypotheses there. Each contains a
+distinct rise, giving \(R\ge642\) or conditionally \(R\ge1770\).
+For dimer circuits \((1,2)^u2^v\), \(u,v\ge1\),
+\cite[Theorem 2B]{rs274} reports more than 1,911 circuits
+using the \(2^{129}\) floor for this family. Each contributes
+\(2u\) runs, giving \(R\ge3824\).
+
+Shifting the halving counts by one place gives a mismatch
+at exactly the \(R\) run boundaries. Thus the general rotation
+bounds of \cite[Corollary 2 and Appendix B]{rs414} give
+\(R\ge1{,}026\) for dimers and \(R\ge52{,}780\) when the cyclic
+parity word, with each odd step paired with its next halving,
+avoids \(00,111,01010,01011010,11011011011\)
+as in \cite[(2)]{rs381}. The unrestricted theorem adds no
+improvement within these families under the stated hypotheses.
+
+\subsection{Higher claims in December preprints}\label{sec:claims}
+
+B.~Parzy counts stages, each a nonempty rise followed by a
+nonempty descent. The claims of 172, 173, 788 and 788 stages
+would imply 344, 346, 1576 and 1576 runs, respectively.
+The posted proofs fail at the steps below. The claims remain open.
+
+\paragraph{5 and 6 December.}
+Equations (4) of~\cite{Parzy5} and (4.6) of~\cite{Parzy6} use
+the reverse of
+\(\log_2(x+1)-1>\log_2 x-1\).
+In addition, the proof of Theorem 3.1, step 2, of~\cite{Parzy5}
+and that of Theorem 4.1 of~\cite{Parzy6} start an increasing
+upper recursion at 71. The verification gives
+\(\log_2 x_{\min}>71\), which supplies no upper bound from
+which to start this recursion at 71.
+
+\paragraph{20 and 22 December.}
+For \(u=2^{67}\) the odd path
+\(27+32u\to41+48u\to31+36u\) has counts \(1,2\).
+The last label \(y\) is \(31\bmod64\), so \(\nu_2(y+1)=5\)
+and four rises follow. The descent cost \(d=2\) contradicts
+\(d\ge4/\log_2\varphi\) with \(\varphi=(1+\sqrt5)/2\)
+in (29) of~\cite{Parzy20} and (30) of~\cite{Parzy22}.
+
+A second step is needed for 788. A pair \(1,2\) multiplies \(x+5\)
+by \(9/8\). From \(x_1=2^{74}-5\) two such pairs give
+\(x_2=9\cdot2^{71}-5\) and \(x_3=81\cdot2^{68}-5\).
+Both starts are \(11\bmod16\), as required. Thus \(b_1=73\)
+and \(k_1=k_2=1\).
+Equation (32) of~\cite{Parzy20} and (33) of~\cite{Parzy22}
+would require
+\[
+ x_3+1\le 2^{72}(3/2)^2=36\cdot2^{68},
+ \qquad\text{whereas}\qquad x_3+1=81\cdot2^{68}-4.
+\]
+These steps enter (31) and (32), respectively, used in Theorem 3.2
+of each preprint.
+
+\section{Reproduction and scope}\label{sec:replay}
+
+\begingroup
+\small
+The project repository is \url{https://github.com/pml777/collatz-cycle-bound}.
+Code for the original 80 rows is archived at
+\href{https://github.com/pml777/collatz-cycle-bound/tree/runs-229}{tag
+\texttt{runs-229}}. In that version, from \texttt{runs}, execute
+\texttt{bash replay.sh} and \texttt{bash independent/replay.sh}.
+The calculations use Python~3, GNU C++17 and GMP with 64-bit
+limbs. Keep assertions enabled.
+
+In this version, run \texttt{python3 -B check.py} from the
+directory containing the paper to check the arithmetic from
+saved outputs and compare the tables with the manuscript.
+The command \texttt{bash verify.sh} also checks the file
+hashes and both Lean deductions. For the compiled controls
+run \texttt{python3 -B replay.py controls}. The full primary
+numerical replay uses \texttt{python3 -B replay.py all}.
+
+\paragraph{Finite calculation.}
+The original 80 rows use two input files. The \texttt{.cert}
+file contains the 46 smaller rows and their 7,989 intervals.
+The \texttt{.rows} file gives the type, \(N,E\) and width for
+the 34 larger rows. Their 6,216 blocks are partitioned into 107
+parts in \texttt{.parts}. The replay recomputes each part, including
+the word counts and largest modulus exponent. A count alone
+does not certify a miss. The independent implementation checked
+every interval and block and reproduced the following totals.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Rows & Intervals or blocks & Right words & Left words\\
+\midrule
+Smaller & 7,989 & 33,867,452 & 11,852,083\\
+Larger & 6,216 & 4,101,033,748 & 2,628,498,912\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, the closest smaller interval is \([493,495]\) in
+the type~4 row at \(N=1545\). The tuple
+\((a,u,e,v)=(12,38,2,46)\) attains \(1\,197\,543\,308\),
+which exceeds \(2^{30}+4\) by \(123\,801\,480\). Both types
+reject the deliberately insufficient row \((N,E)=(80,4)\)
+at \(r=3\).
+
+\paragraph{Nine further single-descent rows.}
+Starting at \(1+\floor{1000E/1585}\), use the stated width
+until shortening the last block to end at \(N\).
+For each block the computation records \(N,E\), the lower
+and upper endpoints for \(r\), the exponents \(M,P\), the number of
+partial sums, the minimum score and an attaining exponent and
+length. The last two rows use the circular distance in
+Section~\ref{sec:longrows}.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\(N\) & \(E\) & Width & Blocks & Partial sums\\
+\midrule
+8,611,550 & 1,377,848 & 869,265 & 9 & 673,737,928\\
+13,648,980 & 2,183,837 & 1,377,775 & 9 & 1,099,256,334\\
+21,926,076 & 3,508,173 & 2,213,318 & 9 & 1,817,808,584\\
+34,950,974 & 5,592,156 & 3,528,134 & 9 & 2,979,096,108\\
+55,729,778 & 8,916,765 & 5,625,679 & 9 & 4,880,158,543\\
+88,691,115 & 14,190,579 & 8,953,007 & 9 & 7,972,491,401\\
+141,043,892 & 22,567,023 & 14,237,830 & 9 & 13,005,545,963\\
+224,114,726 & 35,858,357 & 22,623,529 & 9 & 21,184,179,995\\
+355,917,266 & 56,946,763 & 35,928,517 & 9 & 34,465,504,566\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Additional two-list calculations.}
+The type~4 row \((6\,821\,200,1\,070\,000)\) uses width
+\(675\,039\), replacing its fifth block by three consecutive
+blocks of width \(225\,013\). The row
+\((11\,440\,000,3\,600\,000)\) uses width \(2\,271\,253\).
+Together with the nine further single-descent rows these bring
+the original 80 to 91. Appendix~\ref{sec:rows} supplies 50 more,
+for a total of 141 rows in Section~\ref{sec:arc}. The last
+three lines of the following table concern only the ordered
+cuts in Appendix~\ref{sec:params}.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Rows & Blocks & Right entries & Left entries\\
+\midrule
+Two additional type~4 & 17 & 1,185,548,573 & 1,109,590,988\\
+Two refined type~4 & 24 & 2,981,805,416 & 2,797,450,381\\
+14 type~1 & 868 & 25,214,087,145 & ---\\
+25 type~1 & 3,615 & 55,578,602,119 & ---\\
+Nine type~4 & 269 & 4,363,735,620 & 4,070,559,889\\
+\midrule
+35 paired type~4 & 3,260 & 8,546,489 & 7,253,934\\
+35 for \(\mathcal W_3\) & 495 & 7,771,190,759 & 1,396,178\\
+Six for \(\mathcal W_4\) & 62 & 2,283,428,538 & 27,515\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the latter two lists the left count excludes the empty
+entry. Both longer-word programs reject the deliberately weak
+input \((N,E',w,f)=(120,50,42,1)\).
+
+\paragraph{Exact progression arithmetic.}
+While \(l>0\), \(l+k'\le B\le77\), where \(B\) here denotes
+the initial height bound. The representative before a step
+satisfies \(X\le3^{k'}2^l\). In particular
+\(3X-1+2^{a-1}\) fits in 128 bits, since
+\(2^{a-1}\mid3X-1\) and \(X\le3^{77}\). Only the low \(l\)
+bits of an inverse are used. With no free places left, the
+program switches to arbitrary precision before iterating from
+\(X\ge2^{126}\). Below this threshold it forms \(3X-1\),
+removes its powers of two, then adds one and halves.
+For a control, set \(B=10\) and use the same threshold for
+runs 2 through 5, followed by 16 in run 6. At thresholds
+6, 12 and 16 the progression test and direct enumeration of
+all 512 even shifted inputs give 2, 1 and 0 survivors.
+The two full traversals took 42 minutes 33.91 seconds and
+7 minutes 55.63 seconds, respectively.
+
+\paragraph{Rounding.}
+For \(Q=2^{512}\), take \(x=3,2\) for \(\ln2,\ln3\)
+respectively. Sum
+\[
+  \sum_{j=0}^{269}\floor{\frac{2Q}{(2j+1)x^{2j+1}}}.
+\]
+This is a lower bound for \(Q\ln((x+1)/(x-1))\).
+Each floor loses less than one unit. The omitted tail is below
+\(2Q/(541x^{541}(1-x^{-2}))<1\). Adding 271 therefore gives
+an upper bound. The earlier independent replay used 672 fractional bits.
+For the heights take \(D=2^{96}\), with \(L_2\) the lower
+integer for \(Q\ln2\) and \(U_3\) the upper integer for \(Q\ln3\).
+Use \(\lceil DU_3/L_2\rceil/D\) in place of \(\alpha\) and
+subtract it and \(2^{-65}\) from 2 to bound \(\delta\) below.
+Round the upper coefficients and peak heights up to multiples
+of \(1/D\). The map \(A\mapsto A+[1-\delta A]_+/2\) is
+increasing. Take the two floors in \eqref{eq:split} by integer
+division only after forming the indicated expressions.
+
+\paragraph{Order of calculation.}
+Use the 141 rows for the peaks through index 144 and compute
+the suffix coefficients through 260. Evaluate \eqref{eq:split}
+at the indicated heights. Use the resulting nine initial
+entries in Section~\ref{sec:cut}, then apply the updates of
+Appendix~\ref{sec:params} in order. Finally test both lists
+in Section~\ref{sec:direct}. The additional comparisons in
+Section~\ref{sec:limits} extend the recurrences as indicated
+there and do not enter Theorem~\ref{thm:runs}.
+
+\paragraph{Verification scope.}
+The original 80 rows have two implementations. Of the next
+98 blocks, 44 were rerun and 54 checked against the original
+timed outputs. The latter comprise the final five type~1 rows
+in the nine-row table, blocks 1 to 4 at \(N=6\,821\,200\)
+and all five at \((11\,440\,000,3\,600\,000)\).
+All 4,776 blocks of Appendix~\ref{sec:rows} were regenerated.
+The ordered residue tests and both complete traversals were
+rerun, including the stop counts. The limited trial reproduced
+the same stopping point. These are replays of the numerical
+programs. The proof relies on their arithmetic as well as the
+published inputs in Sections~\ref{sec:statement} and
+\ref{sec:period}.
+
+\paragraph{Formal verification.}
+Lean~4.19.0 checks \texttt{Runs.run\_bound} in
+\texttt{lean/Runs.lean} under the assumptions in
+\texttt{CycleInputs}. This covers
+ten determinant witnesses, the short-arc sum for arbitrary
+partitions, the forced mark counts and sorted charges,
+the nine intervals and the deduction for \(k\ge2^{160}\).
+Its axiom report lists \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. In \texttt{lean/Cuts.lean},
+\texttt{Cuts.arithmetic} checks the margins for all 72 supplied
+bounds, the 41 ordered height updates and both threshold lists
+without axioms. The verification range, logarithm enclosures,
+charge and individual arc estimates including the opening tests,
+numerical searches and analytic tail estimate remain external.
+
+\endgroup
+
+\paragraph*{Acknowledgement.}
+AI systems assisted this work. The author takes full responsibility.
+
+\clearpage
+\appendix
+\section{Rows for the ordered cuts}\label{sec:params}
+
+Process the lines in order. Above the rule use a type~4 row
+\((N,E)\) with block width \(d\), and a row
+\((N,E',w,f)\) for \(\mathcal W_3\). Below the rule use
+only \((N,E',w,f)\) for \(\mathcal W_4\).
+The entry at \(j\) becomes \(h_j=N\) in each case.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+ \(j\) & \(N\) & \(E\) & \(d\) & \(E'\) & \(w\) & \(f\)\\
+\midrule
+193 & 5520 & 1336 & 820 & 1280 & 49 & 805\\
+197 & 3540 & 651 & 388 & 650 & 48 & 374\\
+198 & 3450 & 92 & 35 & 894 & 48 & 528\\
+201 & 2281 & 247 & 133 & 245 & 48 & 121\\
+202 & 2200 & 94 & 37 & 465 & 48 & 259\\
+203 & 2150 & 76 & 25 & 228 & 48 & 225\\
+205 & 1422 & 169 & 84 & 168 & 46 & 104\\
+206 & 1422 & 50 & 9 & 168 & 46 & 82\\
+207 & 1360 & 79 & 27 & 216 & 46 & 107\\
+208 & 1330 & 75 & 25 & 159 & 46 & 158\\
+209 & 891 & 100 & 41 & 121 & 43 & 126\\
+210 & 884 & 39 & 2 & 118 & 43 & 68\\
+211 & 855 & 118 & 52 & 116 & 43 & 63\\
+212 & 840 & 52 & 10 & 157 & 43 & 76\\
+213 & 820 & 55 & 12 & 105 & 43 & 61\\
+214 & 550 & 36 & 1 & 89 & 41 & 82\\
+215 & 531 & 76 & 25 & 86 & 41 & 70\\
+216 & 526 & 40 & 3 & 88 & 41 & 42\\
+217 & 508 & 63 & 17 & 87 & 41 & 41\\
+218 & 495 & 64 & 18 & 96 & 41 & 54\\
+219 & 335 & 36 & 1 & 70 & 40 & 52\\
+220 & 322 & 39 & 2 & 69 & 40 & 47\\
+221 & 311 & 60 & 15 & 67 & 40 & 42\\
+222 & 304 & 48 & 8 & 77 & 40 & 32\\
+223 & 294 & 53 & 11 & 73 & 40 & 30\\
+224 & 199 & 37 & 1 & 59 & 40 & 35\\
+225 & 191 & 36 & 1 & 57 & 40 & 32\\
+226 & 183 & 39 & 2 & 56 & 39 & 29\\
+227 & 178 & 41 & 3 & 51 & 39 & 23\\
+228 & 171 & 43 & 5 & 58 & 39 & 22\\
+229 & 114 & 35 & 1 & 50 & 39 & 23\\
+230 & 108 & 37 & 1 & 49 & 39 & 22\\
+231 & 103 & 37 & 1 & 49 & 39 & 20\\
+232 & 98 & 42 & 4 & 49 & 39 & 18\\
+233 & 93 & 44 & 5 & 54 & 39 & 18\\
+\midrule
+224 & 280 & --- & --- & 88 & 48 & 42\\
+229 & 161 & --- & --- & 66 & 46 & 30\\
+230 & 154 & --- & --- & 62 & 46 & 30\\
+234 & 87 & --- & --- & 56 & 43 & 18\\
+235 & 82 & --- & --- & 54 & 43 & 17\\
+236 & 78 & --- & --- & 52 & 43 & 15\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section{Additional rows for peak heights}\label{sec:rows}
+
+These rows supplement the 91 specified in Section~\ref{sec:replay}.
+The two types have different covering conditions, as in
+Section~\ref{sec:arc}. In both tables read down each pair
+of columns, from left to right. For a row \((N,E)\) put
+\[
+  h_0=1+\floor{1000E/1585},\qquad
+  d=1+\floor{1000(E-64)/1585}.
+\]
+Start at \(h_0\) and shorten the terminal block to end at \(N\).
+
+\paragraph{Single descents.}
+Use width \(d\) for the following 39 rows.
+\begin{center}
+\small
+\begin{tabular}{@{}rr@{\qquad}rr@{\qquad}rr@{}}
+\toprule
+\(N\)&\(E\)&\(N\)&\(E\)&\(N\)&\(E\)\\
+\midrule
+388652 & 6524 & 26648657 & 1287041 & 1575543 & 20637\\
+619814 & 11691 & 152802 & 1200 & 2458864 & 29491\\
+620377 & 11704 & 153276 & 1200 & 2497175 & 66650\\
+989220 & 20971 & 242886 & 1200 & 3914457 & 59236\\
+992102 & 21048 & 243638 & 1200 & 4046205 & 172036\\
+1580143 & 37659 & 243914 & 3046 & 6238918 & 119191\\
+1590155 & 37958 & 385666 & 1832 & 6513717 & 348408\\
+2526496 & 67709 & 388375 & 2592 & 9958172 & 240352\\
+2556341 & 68711 & 612337 & 3665 & 10527802 & 348408\\
+4004400 & 120412 & 618537 & 5091 & 15923926 & 486019\\
+6417260 & 217113 & 972675 & 7338 & 16686170 & 1135421\\
+10298118 & 392144 & 986441 & 10399 & 25523127 & 986232\\
+16551520 & 709652 & 1545945 & 14702 & 41030107 & 5441395\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{One or two descents.}
+For \((11\,440\,000,1\,200\,000)\) use width 757058 and split
+block 2 into equal halves of width 378529.
+For \((18\,835\,000,3\,900\,000)\) use width 2460528 and
+split block 4 into equal halves of width 1230264.
+In both cases the larger block flagged a possible match.
+Only its two passing halves enter the verification.
+
+For the other nine rows use width \(8\floor{d/8}\).
+\begin{center}
+\small
+\begin{tabular}{@{}rr@{\qquad}rr@{\qquad}rr@{}}
+\toprule
+\(N\)&\(E\)&\(N\)&\(E\)&\(N\)&\(E\)\\
+\midrule
+386858 & 9202 & 1563470 & 74763 & 6413082 & 621081\\
+615559 & 18470 & 2497175 & 150912 & 10323996 & 1268587\\
+980357 & 37122 & 3996915 & 305588 & 27111132 & 21812768\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last row uses width \(13\,761\,952\), sufficient for the
+entire range. It has \(371\,960\,909\) right and
+\(350\,148\,138\) left entries. This illustrates why an
+upper bound on the modulus exponent need not give the same
+upper bound on \(N\). For this batch the program allows
+\(N\le28\,000\,000\) while testing \(M\le22\,025\,908\)
+on every block. The comparison and rounding rules are unchanged.
+
+\clearpage
+\section{A lower bound on list sizes}\label{sec:cost}
+
+Here we justify the additional cost test in
+Section~\ref{sec:peaks}. It counts entries produced by the
+specified algorithm, before any repeated work. For a type~4
+row with \(E+3<N/4\) the combined lists have at least
+\(c(N)N^2/(E+3)\) entries. Use \(c=0\) below \(100\,000\)
+and a step function with the following inclusive lower endpoints.
+\[
+\begin{array}{c|rrrrr}
+ N &100\,000&2\,600\,000&5\,100\,000&8\,600\,000&13\,800\,000\\
+ c & 13&18&19&20&21
+\end{array}
+\]
+
+Put \(S=(E+3)/1.585\), \(u=N/S>6.34\).
+Both the elementary initial segment and each subsequent block
+have length at most \(S\), by the span estimate in
+Section~\ref{sec:peaks}. There are at least
+\(\lceil u-1\rceil\) blocks. For block \(i\), numbering from one,
+its right endpoint is at most \((i+1)S\), so
+\(M_i\ge N+(0.585-i)S\). Set
+\[
+ r=\min\{\lceil u-1\rceil,\floor{0.9u+0.585}\}.
+\]
+Then \(0.9u-0.415\le r\le u\), and \(M_i\ge N/10\) for
+\(1\le i\le r\). Summing gives
+\[
+ \sum_{i=1}^{r} M_i
+ \ge S(ru+0.085r-r^2/2)>0.49N^2/S .
+\]
+The quadratic increases up to \(u\). At the lower endpoint
+it equals \(0.495u^2+0.035u-0.1213875\).
+
+A block generates \(C_M=M+2D_M\) entries.
+For a lower endpoint in the table let \(m_0\) be one tenth
+of that endpoint and put \(d=\floor{\sqrt{m_0-1}}\),
+\(H_d=\sum_{i=1}^d 1/i\). Counting divisor pairs on the two
+sides of \(e=\floor{\sqrt{M-1}}\) gives
+\[
+ C_M=4\sum_{j=1}^e\floor{(M-1)/j}-2e^2-M+2.
+\]
+Use \(e^2\le M-1\) and \(e\ge d\) for \(M\ge m_0\). Then
+\(C_M/M\ge(4H_d-3-4/d)(1-1/m_0)\).
+Multiplying by \(0.49\cdot1.585\) gives at least the displayed
+\(c\) in each range, proving the bound.
+
+Type~1 generates only the right list, at least half the total.
+For a budget \(P_t\) per new row of type \(t\), revert to
+the notation \(u=\lceil H\rceil\) of Section~\ref{sec:peaks}.
+Increase \(e_s(u)\) to at least
+\[
+ \min\left\{\lceil u/4\rceil,
+ \left\lceil\frac{c(u)u^2}{d_tP_t}\right\rceil\right\}-3,
+ \qquad d_1=2,\quad d_4=1 .
+\]
+This covers both \(E+3\ge N/4\) and its complement.
+The new lower bound is nondecreasing. Apply the same
+eligibility rules and bisection. With \(P_4=10^{10}\) and
+no type~1 charge, the minima just below and at the required
+type~1 precision are respectively \(205\,902\,691\,497\,105\,824\,744\)
+and \(181\,110\,616\,342\,154\,471\,060\).
+
+\clearpage
+\footnotesize
+\let\standardrefs\thebibliography
+\renewcommand{\thebibliography}[1]{%
+  \standardrefs{#1}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}}
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

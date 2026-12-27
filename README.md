@@ -1,16 +1,18 @@
 # Collatz cycle bounds
 
-## At least 229 runs of equal halving counts in every nontrivial positive Collatz cycle
+## At least 256 runs of equal halving counts in every nontrivial positive Collatz cycle
 
 P. Levchenko · 27 December 2026
 
-[Paper](runs/runs.pdf) · [LaTeX source](runs/runs.tex) · [Computation and both replays](runs/README.md) · [Lean deduction](runs/lean/Runs.lean) · [Tag runs-229](https://github.com/pml777/collatz-cycle-bound/tree/runs-229)
+[Paper](runs-256/runs.pdf) · [LaTeX source](runs-256/runs.tex) · [Code and certificates](runs-256/README.md) · [Lean deduction](runs-256/lean/Runs.lean) · [Lean table checks](runs-256/lean/Cuts.lean) · [Release](https://github.com/pml777/collatz-cycle-bound/releases/tag/runs-256)
 
-A run is a maximal cyclic group of identical halving counts between consecutive odd terms. This revision raises the [previous bound of 224](https://doi.org/10.5281/zenodo.25671640) to **229**. It uses Barina’s convergence verification below 2⁷¹ and Lemma 12 of Simons and de Weger (2005). No bound on the individual halving counts or on the length of a cycle is needed as an input.
+For each odd term, count the halvings before the next odd term. A run is a maximal cyclic group of equal counts. Every nontrivial positive Collatz cycle has **at least 256 runs**, with no restriction on the individual counts. This raises the [previous bound of 229](https://github.com/pml777/collatz-cycle-bound/tree/runs-229).
 
-The closest comparison at 228 runs falls short by 270,592,286,968,622,624 odd steps. At 229 runs one pair of step counts survives the comparison. Whether any cycle realizes that pair remains open.
+The three stopping tests are met for the cuts and computation described in the paper. A larger proposed row would pass the next numerical comparison, but its residue exclusion remains unproved. The timings give no general lower bound on computation time. Section 9.1 identifies specific gaps in the December preprints that claim higher bounds. Those claims remain open.
 
-The [224-run edition](runs-224/README.md) is preserved separately.
+To check the supplied results, run `bash verify.sh` in [runs-256](runs-256/). Lean checks the deduction from the stated inputs and the arithmetic of the supplied tables. The numerical searches and analytic inputs remain external to Lean.
+
+Earlier editions remain available for [229 runs](runs/README.md), [224 runs](runs-224/README.md) and [211 runs](runs/runs211.pdf).
 
 ---
 

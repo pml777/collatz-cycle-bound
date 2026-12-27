@@ -1,0 +1,38 @@
+TYPE 4, blocks right left 17 1185548573 1109590988
+TYPE 4, blocks right left 24 2981805416 2797450381
+SMALL receipt blocks visits 868 25214087145
+Previous comparison at 254, j=188 q=200 b=9529 (268467122823528589723, 98)
+PREVIOUS TYPE 1 ANY NUMBER lower N 355917267 (562405208, 89, (242941254430200966032, 98))
+PREVIOUS TYPE 1 SINGLE at any height (562882796, 89, (204819553349350091421, 99))
+PREVIOUS TYPE 4 ANY NUMBER lower N 18835001 (29848905, 83, (256492643467741878136, 98))
+PREVIOUS TYPE 4 SINGLE at any height (32130258, 87, (204819555656039300366, 99))
+SUBSET first eight and first two M 9 min slack j b record split (1199250883074773966, 188, 9529, 96, 96)
+SUBSET first eight and first two M 10 min slack j b record split (-62328187196458605860, 188, 9529, 96, 96)
+SUBSET first eight and first two M 11 min slack j b record split (-118386369285348857182, 188, 9529, 96, 96)
+SUBSET first eight and first two M 12 min slack j b record split (-219074976408294486368, 188, 9529, 96, 96)
+SUBSET first eight and first two q=201 all splits (513557311749908574607, 98)
+SUBSET all but ninth M 9 min slack j b record split (14501121594929860593, 188, 9529, 94, 90)
+SUBSET all but ninth M 10 min slack j b record split (10479087496496041647, 188, 9529, 94, 92)
+SUBSET all but ninth M 11 min slack j b record split (445479814769447560, 188, 9529, 96, 96)
+SUBSET all but ninth M 12 min slack j b record split (-63316192230702493407, 188, 9529, 96, 98)
+SUBSET all but ninth q=201 all splits (325213287034903144163, 98)
+BAND 100000 13 coefficient >= 13721 /1000
+BAND 2600000 18 coefficient >= 18821 /1000
+BAND 5100000 19 coefficient >= 19874 /1000
+BAND 8600000 20 coefficient >= 20685 /1000
+BAND 13800000 21 coefficient >= 21419 /1000
+j=188 q=201 b=9529 record 96 K 205632218873398596256
+TYPE 4 budget per row 1000000000 TYPE 1 through 355917266 minimum 218999539060706369541 98
+REQUIRED N >= 414762784 m >= 328699509 below (218999539059181024030, 98) at (197821237375946293589, 99) earliest split with unlimited heights through checker 89
+TYPE 4 budget per row 5000000000 TYPE 1 through 355917266 minimum 218999539057156364010 100
+REQUIRED N >= 387931930 m >= 307436057 below (218999539056618239273, 100) at (185024252869962252924, 99) earliest split with unlimited heights through checker 89
+TYPE 4 budget per row 10000000000 TYPE 1 through 355917266 minimum 218999539056445319465 100
+REQUIRED N >= 383806877 m >= 304166952 below (218999539056180228263, 100) at (183056807954079775920, 99) earliest split with unlimited heights through checker 89
+TYPE 4 budget per row 50000000000 TYPE 1 through 355917266 minimum 218999539055885494890 100
+REQUIRED N >= 380538604 m >= 301576846 below (218999539055833326078, 100) at (181498004057079213120, 99) earliest split with unlimited heights through checker 89
+No mixed design passes with type 1 through 355917266 or new m <= 300000000 and type 4 through 24000000 at <= 50000000000 entries per new row.
+MAX m at 2^29 cells 22025908 first over 22025909 entries 375809640
+NO TYPE 4 HEIGHT CUTOFF. budget 10000000000 TYPE 1 through 355917266 (181110616465365542186, 99)
+NO TYPE 4 HEIGHT CUTOFF. budget 50000000000 TYPE 1 through 355917266 (181110616464859482198, 99)
+NO TYPE 4 HEIGHT CUTOFF. budget 1000000000000000000000000 TYPE 1 through 355917266 (181110616464734527664, 99)
+END cost
