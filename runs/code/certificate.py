@@ -3,6 +3,12 @@ from fractions import Fraction
 from pathlib import Path
 import Q298_RUN_BOUND_XF3 as grid
 import Q298_ENDINGS_XF3 as arcs
+import Q298_BLOCKS_XF3 as blocks
+import Q298_SPLIT_XF3 as split
+
+FLOOR = 224
+G = FLOOR - 1
+STARTS = G // 2
 
 if not __debug__:
     raise RuntimeError("Enable assertions")
@@ -26,7 +32,7 @@ def arc_bounds(b):
     H, P = [], []
     def up(z):
         return ceil(z*alpha, D)
-    for i in range(211):
+    for i in range(G+1):
         H.append(max(Z, P[i-2]-step) if i >= 2 else Z)
         choices = [up(Z)]
         for d in (1, 2, 3):
@@ -45,8 +51,8 @@ def arc_bounds(b):
     B = []
     def total(p):
         return sum(H[p-2*i] for i in range(1, p//2+1))
-    T = [total(p) for p in range(211)]
-    for j in range(2, 211):
+    T = [total(p) for p in range(G+1)]
+    for j in range(2, G+1):
         V.append(A[-1] + ceil(max(0, D**2-delta*A[-1]), 2*D))
         A.append(max(V[-1], D+up(V[-2])))
         start = Z + 2*j*D
@@ -85,16 +91,34 @@ def certificate():
             expected = ([(8, 8 if kind == 1 else 12)] if module is grid else []) + spec[kind]
             assert rows == [(n, n+e) for n, e in expected]
             grid.grids.setdefault((1, kind), []).extend(rows)
+    if FLOOR == 224:
+        file = Path(blocks.__file__).with_suffix('.txt')
+        added = [tuple(map(int, row.split()[1:3])) for row in file.read_text().splitlines()
+                 if row.startswith('BOUND ')]
+        assert added == [(n,n+e) for n,e in blocks.ROWS]
+        grid.grids[1,1].extend(added)
+        lines = Path(split.__file__).with_suffix('.txt').read_text().splitlines()
+        for kind in (1, 4):
+            rows = [tuple(map(int, row.split()[2:4])) for row in lines
+                    if row.startswith(f'BOUND {kind} ')]
+            assert rows == [(n,n+e) for n,e in split.ROWS[kind]]
+            grid.grids[1,kind].extend(rows)
+    assert FLOOR in (211,224)
+    print("Unit rows for one and two constant descents", *(len(x) for x in grid.grids.values()))
     for rows in grid.grids.values():
+        best = {}
+        for n, s in rows:
+            best[n] = min(best.get(n,s),s)
+        rows[:] = list(best.items())
         rows.sort()
         for i in range(len(rows)-2, -1, -1):
             rows[i] = rows[i][0], min(rows[i][1], rows[i+1][1])
-    print("Unit rows for one and two constant descents", *(len(x) for x in grid.grids.values()))
-    tables = {b: arc_bounds(b) for b in (80, 200)}
+    heights = (70, 80, 80, 80, 81 if FLOOR == 224 else 80, 200)
+    tables = {b: arc_bounds(b) for b in sorted(set(heights[1:]))}
     cuts = [4640282259296926456, 27444133206411171953, 77692117359936589403,
             205632218873398596256, 7941964418702608664581, 2**160]
     p, q, a, d = 1, 1, 2, 1
-    for i, (cut, b, m) in enumerate(zip(cuts, (70, 80, 80, 80, 80, 200), (1, 10, 6, 4, 1, 1))):
+    for i, (cut, b, m) in enumerate(zip(cuts, heights, (1, 10, 6, 4, 1, 1))):
         while q+d < cut:
             lo, hi = grid.gap(p+a, q+d)
             if lo > 0:
@@ -103,16 +127,16 @@ def certificate():
                 assert hi < 0
                 p, q = p+a, q+d
         assert a*q == p*d+1 and p*grid.U < q*grid.L3
-        price = (2*(m-1)*2**(b-70) + 210-2*(m-1)) * 2**(447-b)
+        price = (2*(m-1)*2**(b-70) + 2*STARTS-2*(m-1)) * 2**(447-b)
         assert grid.gap(a, d)[0] >= price
         print("cut p q a d", cut, p, q, a, d)
         if i:
-            base, slopes = arcs.lines_at(b, 210)
-            slope = slopes[212-2*m]
+            base, slopes = arcs.lines_at(b, G)
+            slope = slopes[G+2-2*m]
             B = tables[b]
             assert B[0] == base
-            assert slope == max((B[u]-base+u-1)//u for u in range(1,211-2*m))
-            cap = m*base+(210-2*m)*slope
+            assert slope == max((B[u]-base+u-1)//u for u in range(1,G+1-2*m))
+            cap = m*base+(G-2*m)*slope
             assert cap < cuts[i-1]
             print("b marks base slope cap margin", b, m, base, slope, cap, cuts[i-1]-cap)
 

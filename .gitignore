@@ -8,6 +8,8 @@
 *.blg
 *.log
 *.out
+!/runs/independent/grid.out
+!/runs/independent/split.out
 __pycache__/
 /code/forward
 /code/forward_check

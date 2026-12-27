@@ -1,12 +1,14 @@
 # Collatz cycle bounds
 
-## At least 211 runs of equal halving counts in every nontrivial positive Collatz cycle
+## At least 224 runs of equal halving counts in every nontrivial positive Collatz cycle
 
-P. Levchenko · 26 December 2026
+P. Levchenko · 27 December 2026
 
-[Note](runs/runs211.pdf) · [Computation and replay](runs/README.md) · [Lean deduction](runs/lean/Runs.lean) · [Release](https://github.com/pml777/collatz-cycle-bound/releases/tag/runs-211)
+[Paper](runs/runs.pdf) · [LaTeX source](runs/runs.tex) · [Computation and both replays](runs/README.md) · [Lean deduction](runs/lean/Runs.lean) · [Release](https://github.com/pml777/collatz-cycle-bound/releases/tag/runs-224)
 
-A run is a maximal cyclic block of identical halving counts between consecutive odd terms. This result uses a separate computation from the earlier length bound below.
+A run is a maximal cyclic block of identical halving counts between consecutive odd terms. This revision raises the [earlier bound of 211](https://doi.org/10.5281/zenodo.25670767) to **224**. It uses Barina’s convergence verification below 2⁷¹ and Lemma 12 of Simons and de Weger (2005). No bound on the individual halving counts or on the length of a cycle is needed as an input.
+
+At exactly 224 runs the comparison still allows one pair of step counts. The existence of a cycle with those counts remains open.
 
 ---
 

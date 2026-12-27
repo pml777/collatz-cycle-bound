@@ -1,5 +1,5 @@
 {
-  "title": "Collatz cycle bounds · Certificates for 211 runs of equal halving counts",
+  "title": "Collatz cycle bounds · Certificates for 224 runs of equal halving counts",
   "creators": [
     {
       "name": "Levchenko, P."
@@ -8,7 +8,7 @@
   "upload_type": "software",
   "access_right": "open",
   "license": "cc-by-4.0",
-  "description": "<p>P. Levchenko. Software, exact computation records, Lean deduction, source and PDF for <em>At least 211 runs of equal halving counts in every nontrivial positive Collatz cycle</em>.</p><p>The runs directory contains the separate calculation for cyclic runs of identical halving counts. It uses the convergence verification below 2<sup>71</sup> and the separation estimate of Simons and de Weger. Lean 4.19.0 checks the integer deduction from the analytic estimates and the individual arc bounds supplied by the computation.</p><p>The earlier rotating-cut length calculation remains available in this repository and in <a href=\"https://doi.org/10.5281/zenodo.25588935\">version 1.4</a>. The software is MIT-licensed and the papers are CC BY 4.0.</p>",
+  "description": "<p>P. Levchenko. Software, exact computation records, Lean deduction, LaTeX source and PDF for <em>At least 224 runs of equal halving counts in every nontrivial positive Collatz cycle</em>.</p><p>For each odd term, count the halvings before the next odd term. A run is a maximal cyclic block of equal counts. This revision raises the earlier lower bound of 211 to 224. The inputs are the convergence verification below 2<sup>71</sup> and Lemma 12 of Simons and de Weger (2005).</p><p>The runs directory contains two independent computational implementations. Lean 4.19.0 checks the integer deduction from the analytic estimates and supplied bounds on individual arcs. The numerical residue exclusions remain external to Lean.</p><p>The earlier rotating-cut length calculation remains available in this repository and in <a href=\"https://doi.org/10.5281/zenodo.25588935\">version 1.4</a>. The software is MIT-licensed and the papers are CC BY 4.0.</p>",
   "keywords": [
     "Collatz conjecture",
     "3x+1 problem",
