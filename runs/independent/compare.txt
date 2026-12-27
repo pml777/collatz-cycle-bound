@@ -1,0 +1,9 @@
+XF3 arithmetic identical to transcript
+MATCH 6
+MATCH 2
+MATCH 10
+MATCH 4
+residues, minima, capacities, pair and controls agree
+tight witness via powers 16574302548609305632 1872441526297789289 1197543308 scaled exact sum floored 1197543305
+both weak (80,4) rows hit at r=3 via (2,29) 13881228291462021241363 <= 151115727451828646838272
+107 generated receipts byte-identical TOTAL small 33867452 11852083 large 4101033748 2628498912 equal-only 34473105 wraps 0

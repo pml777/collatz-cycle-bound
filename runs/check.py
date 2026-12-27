@@ -1,102 +1,97 @@
-"""Rebuild all transcripts and tie the printed and formal data to the replay."""
-from pathlib import Path
+"""Recompute the arithmetic and compare the files used by the paper and Lean."""
 from fractions import Fraction
+from math import gcd
+from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
-import tempfile
 
 root = Path(__file__).resolve().parent
-code = root / "code"
+code = root / 'code'
+if not __debug__:
+    raise RuntimeError("Enable Python assertions")
 
 
-def replay():
-    if not __debug__ or sys.flags.optimize:
-        raise RuntimeError("Enable Python assertions")
-    with tempfile.TemporaryDirectory() as work:
-        dest = Path(work)
-        for src in [*code.glob("*.py"), *code.glob("*.cpp")]:
-            shutil.copyfile(src, dest / src.name)
-        for name in ("Q298_RUN_BOUND_XF3", "Q298_ENDINGS_XF3", "Q298_BLOCKS_XF3", "Q298_SPLIT_XF3", "certificate"):
-            print(f"Rebuilding {name}", flush=True)
-            out = dest / (name + ".txt")
-            with out.open("wb") as stream:
-                subprocess.run([sys.executable, "-B", "-u", name + ".py"],
-                               cwd=dest, stdout=stream, check=True)
-            actual = out.read_bytes()
-            if actual != (code / out.name).read_bytes():
-                raise RuntimeError(f"Transcript mismatch in {out.name}")
-            print(f"Matched {len(actual.splitlines())} lines", flush=True)
-        crosscheck((dest/"certificate.txt").read_text(),
-                   (dest/"Q298_SPLIT_XF3.txt").read_text(),
-                   (root/"lean"/"Runs.lean").read_text(),
-                   (root/"runs.tex").read_text())
+def regenerate(script, saved, *args):
+    data = subprocess.check_output([sys.executable, "-B", script, *args], cwd=code)
+    if data != (code / saved).read_bytes():
+        raise ValueError(f"{saved} differs from regenerated output")
+    print("Matched", saved)
+    return data.decode()
 
 
 def crosscheck(cert, log, lean, note):
     lines = cert.splitlines()
-    assert r"\newcommand{\runfloor}{224}" in note and "def runFloor : Nat := 224" in lean
-    assert lines[4] == "Unit rows for one and two constant descents 160 58"
+    assert r"\newcommand{\runfloor}{229}" in note
+    assert "def runFloor : Nat := 229" in lean
+    assert "2^(511-b)" in lean and 'theorem run_bound' in lean
+    assert lines[4] == "Applicable rows for one and two constant descents 80 37"
     for line in lines[:4]:
-        name, value = line.split()
-        assert f"def {name} : Nat := {value}" in lean.splitlines()
-    tables = cert[cert.index("def caps80"):].rstrip()
+        key, value = line.split()
+        assert f"def {key} : Nat := {value}" in lean.splitlines()
+    tables = cert[cert.index("def caps81"):].rstrip()
     assert tables in lean
+    for b in (81,200):
+        values = tables.split(f"def caps{b} : List Nat := [")[1].split(']')[0]
+        caps = list(map(int,values.split(',')))
+        assert len(caps) == 227 and caps == sorted(caps)
     cuts = [line.split()[5:] for line in lines if line.startswith("cut ")]
     rows = [line.split()[6:] for line in lines if line.startswith("b marks ")]
-    bands = [line.split() for line in log.splitlines() if line.startswith("BAND ")]
-    assert len(cuts) == 6 and len(rows) == len(bands) == 5
+    bands = [line.split() for line in log.splitlines() if line.startswith("BAND 228 ")]
+    following = [line.split() for line in log.splitlines() if line.startswith("BAND 229 ")]
+    assert len(cuts) == 6 and len(rows) == len(bands) == len(following) == 5
     L,U,L3,U3 = [int(x.split()[1]) for x in lines[:4]]
     for i, data in enumerate(cuts):
         assert f"def w{i} : Pair := ⟨{', '.join(data)}⟩" in lean.splitlines()
-    for i, (row, band) in enumerate(zip(rows, bands), 1):
-        b, m, base, slope, cap, margin = row
+    for i, (row, band, nxt) in enumerate(zip(rows, bands, following), 1):
+        b,m,base,slope,cap,margin = row
         start = cuts[i-1][0]
-        assert [start, b, m, cap, margin] == [band[4], band[7], band[9], band[-3], band[-1]]
+        assert [str(i),start,b,m,cap,margin] == [band[j] for j in (2,4,6,8,12,14)]
+        assert band[2:12] == nxt[2:12]
+        assert int(nxt[12])+int(nxt[14]) == int(start)
+        assert (int(nxt[14]) < 0) == (i == 4)
+        assert int(margin) == int(start)-int(cap) > 0
         assert f"def r{i} : Band := ⟨w{i-1}.cut, w{i}, {b}, {m}, {base}, {slope}⟩" in lean.splitlines()
-        match = re.search(rf"(?m)^{int(start):,} & ([^&\n]+) & {b} & {m} & {int(cap):,}\\\\$", note)
+        match = re.search(rf"(?m)^{int(start):,} & ([^&\n]+) & {b} & {m} & {int(cap):,}\\\\$",note)
         assert match, f"Band {i} missing from paper"
-        # The upper neighbour for this interval gives an enclosure for Fg.
-        a, d = map(int, cuts[i][-2:])
-        lo = Fraction(a*L-d*U3, 2**377)
-        hi = Fraction(a*U-d*L3, 2**377)
-        small, large = map(Fraction, band[13].strip("[]").split(","))
-        assert small < lo <= hi < large
+        a,d = map(int,cuts[i][-2:])
+        lo,hi = Fraction(a*L-d*U3,2**441),Fraction(a*U-d*L3,2**441)
         scale = 10**6 if i < 5 else 10**27
-        digits = (lo*scale) // 1
-        assert digits == (hi*scale) // 1
+        digits = int(lo*scale)
+        assert digits == int(hi*scale)
         if i < 5:
             assert match[1] == f"{digits//scale}.{digits%scale:06d}"
         else:
             assert digits == 1 and match[1] == r"\(10^{-27}\)"
-        assert Fraction(band[-5]) < Fraction(digits, scale) < small
-        if i == 4:
-            left, right = band[13].strip("[]").split(",")
-            assert f"{left}<Fg_*<{right}" in note
-    assert f"{min(int(x[-1]) for x in rows):,}" in note
-    k, t = map(int, bands[3][4:6])
-    assert f"NEXT determinant zero, only remaining pair {k} {t} " in log
-    next_cap = int(re.search(r"NEXT 224 first b forcing a mark 81 cap (\d+)", log)[1])
-    two = int(re.search(r"NEXT cap at 2 marks b=81 (\d+)", log)[1])
-    assert two < k <= next_cap < 2*k
+        fee = 2*(int(m)-1)+Fraction(2*(115-int(m)),2**(int(b)-70))
+        assert Fraction(band[10]) == fee < Fraction(digits,scale) <= lo
+    shortfall = min(int(x[-1]) for x in rows)
+    assert f"{shortfall:,}" in note
+    assert f"theorem margin : r4.start - r4.capacity = {shortfall} " in lean
+    print("Matched six pairs, 454 arc bounds, five strict margins and both budgets")
+    pair = next(x for x in log.splitlines() if x.startswith('ONLY PAIR ')).split()
+    k,t,two,three = [int(pair[j]) for j in (2,3,5,7)]
+    nxt = int(following[3][12])
+    assert gcd(k,t)==1 and max(two,three)<k==int(cuts[3][0])<nxt<2*k
     digits = note.replace(r"\,", "")
-    assert all(str(n) in digits for n in (k,t,next_cap,two))
-    from math import gcd
-    assert gcd(k,t) == 1
-    lo, hi = t*L-k*U3, t*U-k*L3
-    assert 210163140723*2**377 < lo*10**12 < hi*10**12 < 210163140724*2**377
-    assert 90065*7*2**377 < 3*lo*10**6 < 3*hi*10**6 < 90075*7*2**377
-    assert next_cap*hi < L and k*(4096+222)*2**377 < 2048*L
-    # Section 5.3. The lower estimate is for the table, not a length
-    # that an actual path is required to attain.
-    single = int(re.search(r"one-arc lower bound for all b>=70 (\d+)", log)[1])
-    three = int(re.search(r"at 3 marks b=97 (\d+)", log)[1])
-    assert single > 249*10**18 > k > three
-    assert str(three) in digits and f"k_*+1={k+1}" in digits
-    assert "2^{75}" in note
-    price = (Fraction(2, 2**75) + Fraction(2, 2**82) + Fraction(220, 2**98)) * 2**71
-    assert price < Fraction(126,1000) < Fraction(lo,2**377)
+    assert all(str(n) in digits for n in (k,t,nxt,two,three))
+    lo,hi = t*L-k*U3,t*U-k*L3
+    assert 210163140723*2**441 < lo*10**12 < hi*10**12 < 210163140724*2**441
+    assert 2*k*hi < L and k*(4096+226)*2**441 < 2048*L
+    fee = 2**71*(Fraction(2,2**75)+Fraction(2,2**82)+Fraction(224,2**85))
+    assert fee == Fraction(143,1024) < Fraction(lo,2**441)
+    assert '143/1024' in note and str(k+1) in digits
+    lows = [r.split() for r in log.splitlines() if r.startswith("LOWER ")]
+    assert len(lows)==2 and lows[0][4]=='96' and lows[1][2]=='5479170'
+    for row in lows:
+        bound = int(row[12])
+        assert bound-k == int(row[-1]) > 0 and f"{bound:,}" in note
+    assert '5479170' in digits and 'longer than 96' in note
+    residues = [r.split() for r in log.splitlines() if r.startswith("RESIDUE ")]
+    assert len(residues)==6
+    for row in residues:
+        assert ' & '.join(row[1:6]+row[7:]) in note
+    print("Matched the remaining count pair, six obstruction rows and both lower estimates")
     # Two open paths used in the literature comparison in section 6.
     def path(x, exponents):
         labels = [x]
@@ -112,10 +107,14 @@ def crosscheck(cert, log, lean, note):
     x = path(2**74-5, [1,2,1,2])
     assert x[2] == 9*2**71-5 and x[4]+1 == 81*2**68-4 > 36*2**68
     assert all(z > 2**71 for z in x)
-    assert [n-224 for n in (522,229,212,2*305)] == [298,5,-12,386]
-    print("Matched the logarithm bounds, six pairs, 666 arc bounds and five bands")
-    print("Checked the remaining count pair at 224 and the two open paths")
+    assert [n-229 for n in (522,229,212,2*305)] == [293,0,-17,381]
+    assert round(Fraction(3,7)*2**71*Fraction(89012,10**27),7) == Fraction(900744,10**7)
+    assert '0.0900744' in note
+    print("Checked the two open paths and the separate substitution after (57)")
 
 
 if __name__ == "__main__":
-    replay()
+    log = regenerate("Q303_CEILING_XF3.py","Q303_CEILING_XF3.txt","--arithmetic")
+    cert = regenerate("certificate.py","certificate.txt")
+    crosscheck(cert,log,(root/"lean/Runs.lean").read_text(),(root/"runs.tex").read_text())
+    print("Arithmetic checked. Run both replay scripts to verify the numerical exclusions.")

@@ -1,14 +1,16 @@
 # Collatz cycle bounds
 
-## At least 224 runs of equal halving counts in every nontrivial positive Collatz cycle
+## At least 229 runs of equal halving counts in every nontrivial positive Collatz cycle
 
 P. Levchenko · 27 December 2026
 
-[Paper](runs/runs.pdf) · [LaTeX source](runs/runs.tex) · [Computation and both replays](runs/README.md) · [Lean deduction](runs/lean/Runs.lean) · [Release](https://github.com/pml777/collatz-cycle-bound/releases/tag/runs-224)
+[Paper](runs/runs.pdf) · [LaTeX source](runs/runs.tex) · [Computation and both replays](runs/README.md) · [Lean deduction](runs/lean/Runs.lean) · [Tag runs-229](https://github.com/pml777/collatz-cycle-bound/tree/runs-229)
 
-A run is a maximal cyclic block of identical halving counts between consecutive odd terms. This revision raises the [earlier bound of 211](https://doi.org/10.5281/zenodo.25670767) to **224**. It uses Barina’s convergence verification below 2⁷¹ and Lemma 12 of Simons and de Weger (2005). No bound on the individual halving counts or on the length of a cycle is needed as an input.
+A run is a maximal cyclic group of identical halving counts between consecutive odd terms. This revision raises the [previous bound of 224](https://doi.org/10.5281/zenodo.25671640) to **229**. It uses Barina’s convergence verification below 2⁷¹ and Lemma 12 of Simons and de Weger (2005). No bound on the individual halving counts or on the length of a cycle is needed as an input.
 
-At exactly 224 runs the comparison still allows one pair of step counts. The existence of a cycle with those counts remains open.
+The closest comparison at 228 runs falls short by 270,592,286,968,622,624 odd steps. At 229 runs one pair of step counts survives the comparison. Whether any cycle realizes that pair remains open.
+
+The [224-run edition](runs-224/README.md) is preserved separately.
 
 ---
 
